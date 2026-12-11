@@ -89,7 +89,7 @@ export function Message({ message, authorName }: MessageProps) {
         <Logo size={28} showText={false} rounded={false} />
       </div>
       <div className="group min-w-0 flex-1">
-        <ThinkingPanel text={message.reasoning ?? ''} streaming={streaming} usage={message.usage} />
+        <ThinkingPanel text={message.reasoning ?? ''} streaming={streaming && !message.content?.trim()} usage={message.usage} />
         <AgentTimeline steps={steps} pending={timelinePending} />
         <FileStream files={message.files ?? []} chatId={activeChatId} />
         {message.content ? <Markdown content={message.content} /> : showDots ? <TypingDots /> : null}
