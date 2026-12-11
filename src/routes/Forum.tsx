@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { Loader2, MessageSquarePlus, ShieldAlert } from 'lucide-react'
+import { ChevronDown, Loader2, MessageSquareDashed, MessageSquarePlus, Search, ShieldAlert } from 'lucide-react'
 import { SeoHead } from '@/components/ui/SeoHead'
 import { Button } from '@/components/ui/Button'
 import { ForumOnboarding } from '@/components/forum/ForumOnboarding'
@@ -14,7 +14,7 @@ import { useUIStore } from '@/lib/store/ui'
 import { ApiError, forumApi, type ForumCategory, type ForumPostSummary } from '@/lib/api'
 import { FORUM_PREVIEW } from '@/lib/config'
 import { PREVIEW_ME, PREVIEW_PINNED, PREVIEW_POSTS } from '@/lib/forumPreview'
-import { cn } from '@/lib/utils'
+import { cn, stripMarkdown } from '@/lib/utils'
 
 const TABS: { id: ForumCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'Tümü' },
@@ -34,6 +34,8 @@ export default function Forum() {
 
   const [meReady, setMeReady] = useState(false)
   const [category, setCategory] = useState<ForumCategory | 'all'>('all')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<'new' | 'liked' | 'replied'>('new')
   const [pinned, setPinned] = useState<ForumPostSummary[]>([])
   const [posts, setPosts] = useState<ForumPostSummary[]>([])
   const [nextCursor, setNextCursor] = useState<number | null>(null)
@@ -104,15 +106,19 @@ export default function Forum() {
 
   const loadMore = useCallback(async () => {
     if (!nextCursor || loadingMore) return
+    const reqId = feedReqId.current
+    const cat = category
     setLoadingMore(true)
     try {
-      const res = await forumApi.feed({ category: category === 'all' ? null : category, cursor: nextCursor })
+      const res = await forumApi.feed({ category: cat === 'all' ? null : cat, cursor: nextCursor })
+      if (reqId !== feedReqId.current) return
       setPosts((prev) => [...prev, ...res.posts])
       setNextCursor(res.nextCursor)
     } catch (e) {
+      if (reqId !== feedReqId.current) return
       toast(e instanceof ApiError ? e.message : 'Daha fazla yüklenemedi', { variant: 'error' })
     } finally {
-      setLoadingMore(false)
+      if (reqId === feedReqId.current) setLoadingMore(false)
     }
   }, [nextCursor, loadingMore, category, toast])
 
@@ -197,6 +203,23 @@ export default function Forum() {
 
   const handleReport = useCallback((id: number) => setReportTarget({ type: 'post', id }), [])
 
+  const searching = query.trim().length > 0
+  const visiblePinned = searching ? [] : pinned
+  const visiblePosts = useMemo(() => {
+    const qq = query.trim().toLocaleLowerCase('tr')
+    const matches = (p: ForumPostSummary) =>
+      !qq ||
+      p.title.toLocaleLowerCase('tr').includes(qq) ||
+      stripMarkdown(p.excerpt || '').toLocaleLowerCase('tr').includes(qq)
+    const base = searching
+      ? [...pinned, ...posts].filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
+      : posts
+    const filtered = base.filter(matches)
+    if (sort === 'liked') return [...filtered].sort((a, b) => b.likeCount - a.likeCount)
+    if (sort === 'replied') return [...filtered].sort((a, b) => b.replyCount - a.replyCount)
+    return filtered
+  }, [pinned, posts, query, sort, searching])
+
   if (!authHydrated) {
     return <CenterLoader />
   }
@@ -248,7 +271,7 @@ export default function Forum() {
     )
   }
 
-  const showEmpty = !loadingFeed && pinned.length === 0 && posts.length === 0
+  const showEmpty = !loadingFeed && visiblePinned.length === 0 && visiblePosts.length === 0
 
   return (
     <>
@@ -285,35 +308,89 @@ export default function Forum() {
             </div>
           ) : null}
 
-          <div className="mt-6 flex gap-1.5 overflow-x-auto no-scrollbar border-b border-[color:var(--color-border)] pb-px">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setCategory(tab.id)}
-                className={cn(
-                  'relative whitespace-nowrap rounded-t-md px-3.5 py-2 text-[13.5px] font-medium transition-colors',
-                  category === tab.id
-                    ? 'text-fg'
-                    : 'text-fg-muted hover:text-fg',
-                )}
-              >
-                {tab.label}
-                {category === tab.id ? (
-                  <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[color:var(--color-brand)]" />
-                ) : null}
-              </button>
-            ))}
+          <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              className="flex w-fit max-w-full gap-1 overflow-x-auto no-scrollbar rounded-full border border-white/[0.07] bg-white/[0.03] p-1"
+              role="tablist"
+              aria-label="Kategoriler"
+            >
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={category === tab.id}
+                  onClick={() => setCategory(tab.id)}
+                  className={cn(
+                    'whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all',
+                    category === tab.id
+                      ? 'bg-white/[0.09] text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                      : 'text-fg-muted hover:text-fg',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] px-3.5 py-2 transition-colors focus-within:border-white/[0.14] lg:w-52 lg:flex-none">
+                <Search className="h-3.5 w-3.5 shrink-0 text-fg-dim" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Gönderilerde ara"
+                  aria-label="Gönderilerde ara"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-dim"
+                />
+              </label>
+              <label className="relative shrink-0">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as 'new' | 'liked' | 'replied')}
+                  aria-label="Sıralama"
+                  className="appearance-none rounded-full border border-white/[0.07] bg-white/[0.03] py-2 pr-8 pl-3.5 text-[13px] text-fg-muted outline-none transition-colors hover:text-fg focus:border-white/[0.14]"
+                >
+                  <option value="new">En yeni</option>
+                  <option value="liked">En çok beğenilen</option>
+                  <option value="replied">En çok yanıtlanan</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-fg-dim" />
+              </label>
+            </div>
           </div>
+          {searching ? (
+            <p className="mt-2.5 text-[12px] text-fg-dim">Yüklü gönderilerde “{query.trim()}” aranıyor.</p>
+          ) : null}
 
           <div className="mt-6 flex flex-col gap-3.5">
             {loadingFeed ? (
-              <CenterLoader inline />
+              <div className="flex flex-col gap-3.5" aria-busy="true" aria-label="Gönderiler yükleniyor">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="animate-pulse rounded-[22px] border border-white/[0.06] bg-[color:var(--color-surface)] p-5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-white/[0.06]" />
+                      <div className="space-y-2">
+                        <div className="h-3 w-28 rounded bg-white/[0.07]" />
+                        <div className="h-2.5 w-20 rounded bg-white/[0.05]" />
+                      </div>
+                    </div>
+                    <div className="mt-4 h-4 w-2/3 rounded bg-white/[0.06]" />
+                    <div className="mt-2 h-3 w-1/2 rounded bg-white/[0.04]" />
+                  </div>
+                ))}
+              </div>
             ) : showEmpty ? (
-              <div className="rounded-[var(--radius-lg)] border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] px-6 py-14 text-center">
-                <p className="text-[14px] text-fg-muted">Bu kategoride henüz gönderi yok.</p>
-                {canInteract ? (
-                  <Link to="/forum/yeni" className="mt-3 inline-block">
+              <div className="rounded-[24px] border border-dashed border-white/[0.12] bg-[color:var(--color-surface)] px-6 py-14 text-center">
+                <MessageSquareDashed className="mx-auto h-8 w-8 text-fg-dim" />
+                <p className="mt-3 text-[14px] text-fg-muted">
+                  {searching ? 'Aramanızla eşleşen gönderi bulunamadı.' : 'Bu kategoride henüz gönderi yok.'}
+                </p>
+                {canInteract && !searching ? (
+                  <Link to="/forum/yeni" className="mt-4 inline-block">
                     <Button variant="outline" size="sm" leftIcon={<MessageSquarePlus className="h-4 w-4" />}>
                       İlk gönderiyi sen paylaş
                     </Button>
@@ -322,7 +399,7 @@ export default function Forum() {
               </div>
             ) : (
               <>
-                {pinned.map((post) => (
+                {visiblePinned.map((post) => (
                   <PostCard
                     key={`pin-${post.id}`}
                     post={post}
@@ -335,7 +412,7 @@ export default function Forum() {
                     onReport={handleReport}
                   />
                 ))}
-                {posts.map((post) => (
+                {visiblePosts.map((post) => (
                   <PostCard
                     key={post.id}
                     post={post}

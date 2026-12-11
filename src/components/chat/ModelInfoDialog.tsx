@@ -12,6 +12,30 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
       <div className="space-y-6">
         <section>
           <div className="flex items-center gap-2">
+            <h3 className="text-[15px] font-semibold">DeepSeek V4.1 Flash</h3>
+            <Badge variant="brand">Yeni</Badge>
+            <Badge variant="outline">Çok modlu</Badge>
+          </div>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+            DeepSeek V4.1 Flash; varsayılan modeldir. Metnin yanında görselleri ve belgeleri de
+            anlayabilir, internette araştırıp kaynak gösterir, çok adımlı görevleri yürütür ve dosyalar üretir.
+          </p>
+          <ul className="mt-3 space-y-1.5 text-[13.5px] text-fg-muted">
+            <li>· Görsel ve belge ekleriyle çalışma</li>
+            <li>· Otomatik web araması ve kaynak gösterimi</li>
+            <li>· Kod projesi ve tabloları dosya olarak teslim etme</li>
+            <li>· Çok adımlı derin araştırma ve agent görevleri</li>
+          </ul>
+          <p className="mt-3 text-[12.5px] text-fg-dim">
+            Eklediğiniz görseller en fazla 4 saat sunucuda tutulur ve sonra silinir; belgelerinizin aslı cihazınızda
+            kalır, yalnızca çıkarılan metni gönderilir.
+          </p>
+        </section>
+
+        <div className="divider-h" />
+
+        <section>
+          <div className="flex items-center gap-2">
             <h3 className="text-[15px] font-semibold">Yedikule 1.4</h3>
             <Badge variant="brand">Yerli</Badge>
             <Badge variant="outline">Düşünme</Badge>
@@ -27,7 +51,7 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
             <li>· Yanıt öncesi görünür düşünme adımları</li>
             <li>· Doğal, çok turlu Türkçe sohbet</li>
             <li>· Kısa metin özetleme ve yeniden yazma</li>
-            <li>· Araştırma, dosya üretimi ve çok adımlı görevler için Qwen3.6 önerilir</li>
+            <li>· Araştırma, dosya üretimi ve çok adımlı görevler için DeepSeek V4.1 Flash önerilir</li>
           </ul>
           <p className="mt-3 text-[12.5px] text-fg-dim">
             Yedikule 1.4 kendi sunucularımızda çalışır; 202 milyon parametre küçük bir ölçektir, geniş
@@ -41,12 +65,12 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
           <div className="flex items-center gap-2">
             <h3 className="text-[15px] font-semibold">Qwen3.6 (27B)</h3>
             <Badge variant="outline">Açık kaynak</Badge>
-            <Badge variant="brand">Agent</Badge>
+            <Badge variant="outline">Arka planda yedek</Badge>
           </div>
           <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
-            Apache 2.0 lisanslı, 27 milyar parametreli akıl yürüten model. Yanıt vermeden önce
-            düşünür, gerektiğinde internette araştırma yapar ve çok adımlı görevleri kendi başına
-            yürütür. Düşük gecikmeli altyapı üzerinde sunulur.
+            Apache 2.0 lisanslı, 27 milyar parametreli akıl yürüten model. Bu model artık arayüzden
+            seçilemez; DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür.
+            Gerektiğinde internette araştırma yapar ve çok adımlı görevleri kendi başına yürütür.
           </p>
           <ul className="mt-3 space-y-1.5 text-[13.5px] text-fg-muted">
             <li>· Güncel bilgi için otomatik web araması ve kaynak gösterimi</li>

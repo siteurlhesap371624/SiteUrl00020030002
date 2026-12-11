@@ -8,8 +8,8 @@ interface Point {
 const points: Point[] = [
   {
     num: '01',
-    lead: 'İki model, bir arayüz.',
-    body: 'Günlük sohbet için kendi modelim Yedikule 1.4; araştırma, kod ve belge üretimi için agent yetenekli Qwen3.6. Konuşmanın ortasında bile geçiş yapabilirsin.',
+    lead: 'Üç model, tek arayüz.',
+    body: 'Varsayılan DeepSeek V4.1 Flash görsel ve belgeleri de anlar; araştırma ve dosya üretimi için agent moduyla çalışır. Yedikule 1.4 ise kendi yerli modelimdir. Konuşmanın ortasında bile geçiş yapabilirsin.',
   },
   {
     num: '02',
@@ -40,7 +40,7 @@ const points: Point[] = [
 
 export function Features() {
   return (
-    <section className="py-24 md:py-28 border-t border-[color:var(--color-border)]">
+    <section className="py-24 md:py-28">
       <div className="container-content">
         <Reveal className="max-w-3xl">
           <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-fg-dim">
@@ -67,7 +67,7 @@ export function Features() {
               key={p.num}
               as="li"
               delay={(i % 2) * 80 + Math.floor(i / 2) * 40}
-              className="border-t border-[color:var(--color-border-strong)] pt-5"
+              className="pt-5"
             >
               <div className="flex items-start gap-5">
                 <span className="text-[12px] font-mono tracking-wider text-fg-dim mt-1">

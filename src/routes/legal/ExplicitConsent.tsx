@@ -118,7 +118,8 @@ export default function ExplicitConsent() {
             <p>
               Bu veriler yalnızca mesajınıza yanıt üretilmesi ile sohbet geçmişinizin saklanması ve size gösterilmesi
               amacıyla, diğer mesajlarınızla aynı şekilde işlenir. Yanıt üretilmesi için seçtiğiniz modele iletilir:
-              Yedikule 1.4 Türkiye’deki kendi sunucularımızda çalışır; Qwen3.6 ise ABD’deki Groq, Inc. altyapısında çalışır.
+              DeepSeek V4.1 Flash Türkiye’deki EVREN altyapısında, Yedikule 1.4 Türkiye’deki kendi sunucularımızda, Qwen3.6 ise
+              ABD’deki Groq, Inc. altyapısında çalışır.
               Bu veriler başka bir amaçla kullanılmaz, sınıflandırılmaz, profil çıkarmak için değerlendirilmez ve model
               geliştirmede kullanılmaz.
             </p>

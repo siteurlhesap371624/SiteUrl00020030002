@@ -57,20 +57,35 @@ export const STORAGE_KEYS = {
   token: 'marul.auth.token',
   user: 'marul.auth.user',
   guestChats: 'marul.guest.chats',
-  guestQuotaLeft: 'marul.guest.left',
   selectedModel: 'marul.chat.model',
+  modelMigration: 'marul.chat.model.migrated',
   selectedMode: 'marul.chat.mode',
   gateToken: 'marul.gate.token',
 } as const
 
 export const LIMITS = {
-  guestQuestionsPerSession: 10,
-  freeMessagesPerChat: 25,
   personalizationMax: 600,
   composerMaxChars: 8000,
 } as const
 
+// Display fallbacks mirroring server defaults (config.quotas). The server is
+// the source of truth; these are only used before the first quota fetch.
+export const PLAN_LIMITS = {
+  free: { outputTokens: 64_000, agentRuns: 3, images: 4, documents: 4 },
+  plus: { outputTokens: 128_000, agentRuns: 10, images: 8, documents: 8 },
+} as const
+
+export const PLUS_FALLBACK_PRICE = '169,99'
+
 export const MODELS = [
+  {
+    id: 'deepseek',
+    name: 'DeepSeek V4.1 Flash',
+    tagline: 'Görsel ve belge destekli',
+    description:
+      'DeepSeek V4.1 Flash modeli. Görsel ve belgeleri anlar, web araması yapar, çok adımlı görevleri yürütür, kod ve tablo dosyaları üretir.',
+    badge: 'Yeni',
+  },
   {
     id: 'yedikule',
     name: 'Yedikule 1.4',
@@ -79,20 +94,17 @@ export const MODELS = [
       'Türkçe için sıfırdan eğitilmiş yerli modelimiz. Her yanıtta kısa bir iç plan yapar; çok turlu sohbeti ve bağlam hafızasını destekler. Araç kullanımı sitede kapalıdır.',
     badge: 'Yerli',
   },
-  {
-    id: 'qwen',
-    name: 'Qwen3.6',
-    tagline: 'Açık kaynak · 27B',
-    description:
-      'Apache 2.0 lisanslı, akıl yürüten açık kaynak model. Web araması yapar, çok adımlı görevleri yürütür, kod ve tablo dosyaları üretir.',
-    badge: 'Agent',
-  },
 ] as const
 
+// Qwen3.6 is no longer user-selectable: it only runs in the background as a
+// fallback when DeepSeek V4.1 Flash is unreachable. Old preferences/links that
+// point at it (or at the retired Ember model selection) map to DeepSeek.
 export const LEGACY_MODEL_ALIASES: Record<string, ModelId> = {
   marul: 'yedikule',
-  llama: 'qwen',
-  'llama-3': 'qwen',
+  llama: 'deepseek',
+  'llama-3': 'deepseek',
+  qwen: 'deepseek',
+  ember: 'deepseek',
 }
 
 export type ModelId = (typeof MODELS)[number]['id']

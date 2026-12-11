@@ -7,7 +7,7 @@ import { FAQ_ITEMS } from '@/content/faq'
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <section className="py-24 md:py-28 border-t border-[color:var(--color-border)]">
+    <section className="py-24 md:py-28">
       <div className="container-content">
         <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
           <div>

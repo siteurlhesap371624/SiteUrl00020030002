@@ -18,9 +18,9 @@ interface SubscriptionDialogProps {
 }
 
 const features = [
-  'Sohbet başına sınırsız mesaj',
-  'Günde 150 agent görevi',
-  'Tek seferlik ödeme, yenileme yok',
+  'Ücretsiz plandan 2 kat daha fazla günlük kullanım hakkı',
+  'Her gün çok daha fazla agent görevi çalıştırma',
+  'Görsel ve belge eklerinde artırılmış günlük haklar',
   'Birebir e-posta desteği',
 ]
 
@@ -60,10 +60,15 @@ export function SubscriptionDialog({ open, onClose }: SubscriptionDialogProps) {
           </div>
           {!isPremium ? (
             <p className="mt-3 text-[12.5px] text-fg-muted">
-              Sohbet başına 25 mesajla sınırlı. Plus yalnızca Android uygulaması üzerinden, tek seferlik ödemeyle alınır.
+              Günlük kullanım hakkınız token bazlıdır ve her gün yenilenir. Plus yalnızca Android uygulaması üzerinden, aylık abonelikle alınır.
             </p>
           ) : (
-            <p className="mt-3 text-[12.5px] text-fg-muted">Sohbet başına sınırsız mesaj. Plus hakkınız hesabınızda tanımlı.</p>
+            <p className="mt-3 text-[12.5px] text-fg-muted">
+              Plus hakkınız hesabınızda tanımlı.
+              {data?.endDate
+                ? ` Abonelik döneminiz ${new Date(data.endDate).toLocaleDateString('tr-TR')} tarihinde ${data.autoRenew ? 'yenilenecek' : 'sona erecek'}.`
+                : ''}
+            </p>
           )}
         </div>
 
@@ -77,7 +82,9 @@ export function SubscriptionDialog({ open, onClose }: SubscriptionDialogProps) {
 
         {!isPremium ? (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-brand)]/30 bg-[linear-gradient(180deg,rgba(16,185,129,0.06),rgba(16,185,129,0))] p-5">
-            <h3 className="text-[15.5px] font-semibold tracking-[-0.01em]">Plus</h3>
+            <h3 className="text-[15.5px] font-semibold tracking-[-0.01em]">
+              Plus <span className="ml-1 text-[13px] font-medium text-fg-dim">169,99 TL / ay</span>
+            </h3>
             <ul className="mt-3 space-y-1.5">
               {features.map((f) => (
                 <li key={f} className="flex items-center gap-2 text-[13.5px] text-fg-muted">
@@ -98,15 +105,18 @@ export function SubscriptionDialog({ open, onClose }: SubscriptionDialogProps) {
         ) : (
           <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] p-5">
             <p className="text-[13px] text-fg-muted">
-              Plus tek seferlik bir satın almadır; otomatik olarak yenilenmez. İade ve şikâyet taleplerinizi Google
+              Plus aylık bir aboneliktir; Google Play üzerinden yönetilir ve dilediğiniz an iptal edebilirsiniz. İptal,
+              içinde bulunulan dönemin sonuna kadar haklarınızı etkilemez. İade ve şikâyet taleplerinizi Google
               Play’in iade süreci üzerinden veya {CONTROLLER.email} adresine e-posta ile iletebilirsiniz.
             </p>
           </div>
         )}
 
-        {data && data.messageCount > 0 ? (
+        {data?.quota ? (
           <div className="text-[12px] text-fg-dim">
-            Bu sohbetteki mesaj sayısı: {data.messageCount} / {data.limit === -1 ? 'sınırsız' : data.limit}
+            Günlük hakkınızın %{data.quota.percent.overall} kadarı kullanıldı;{' '}
+            {new Date(data.quota.resetsAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })} tarihinde
+            yenilenecek.
           </div>
         ) : loading ? (
           <p className="text-[12px] text-fg-dim">Durum yükleniyor...</p>

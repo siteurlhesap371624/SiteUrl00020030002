@@ -86,4 +86,16 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: Bingbot
+Allow: /
+
+User-agent: cohere-training-data-crawler
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: meta-externalfetcher
+Allow: /
+
 Sitemap: https://marulai.com.tr/sitemap.xml

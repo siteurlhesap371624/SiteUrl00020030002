@@ -194,7 +194,7 @@ export default function Yedikule() {
             </div>
           </div>
           <p className="mt-4 max-w-3xl text-[14px] leading-relaxed text-fg-muted">
-            Marul AI içinde web araması, çok adımlı görevler ve dosya üretimi gerektiren işler Qwen3.6
+            Marul AI içinde web araması, çok adımlı görevler ve dosya üretimi gerektiren işler DeepSeek V4.1 Flash
             modeline yönlendirilir. Model seçimini sohbet sırasında değiştirebilirsiniz.
           </p>
         </section>

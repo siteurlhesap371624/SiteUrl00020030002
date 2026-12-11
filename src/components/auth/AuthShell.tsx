@@ -44,7 +44,7 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
             ) : null}
           </div>
 
-          <div className="mt-8 w-full rounded-[var(--radius-xl)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-6 md:p-8 shadow-[var(--shadow-soft)]">
+          <div className="mt-8 w-full rounded-[28px] border border-white/[0.09] bg-[color:var(--color-surface)]/90 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_28px_70px_-24px_rgba(0,0,0,0.85)] backdrop-blur sm:p-7">
             {children}
           </div>
 

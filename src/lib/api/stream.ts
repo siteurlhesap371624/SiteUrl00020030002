@@ -1,5 +1,5 @@
 import { config, STORAGE_KEYS } from '@/lib/config'
-import { ApiError, notifyTermsRequired } from './client'
+import { ApiError, MAINTENANCE_MESSAGE, notifyTermsRequired, userFacingErrorMessage } from './client'
 
 export interface StreamEvent {
   event: string
@@ -67,7 +67,7 @@ export async function streamRequest(
     })
   } catch (error) {
     if ((error as Error)?.name === 'AbortError') return
-    throw new ApiError('Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edin.', 0, error)
+    throw new ApiError(MAINTENANCE_MESSAGE, 0, null)
   }
 
   if (!response.ok) {
@@ -77,14 +77,8 @@ export async function streamRequest(
     } catch {
       payload = null
     }
-    const message =
-      payload && typeof payload === 'object' && 'error' in payload && typeof (payload as any).error === 'string'
-        ? (payload as any).error
-        : response.status === 429
-          ? 'Çok fazla istek gönderdiniz. Lütfen biraz bekleyin.'
-          : 'Sunucu şu anda yanıt vermiyor.'
     notifyTermsRequired(response.status, payload)
-    throw new ApiError(message, response.status, payload)
+    throw new ApiError(userFacingErrorMessage(response.status, payload), response.status, payload)
   }
 
   if (!response.body) throw new ApiError('Akış başlatılamadı.', 0, null)

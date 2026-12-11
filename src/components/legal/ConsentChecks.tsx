@@ -83,8 +83,8 @@ export function ConsentChecks({
   onSpecialChange,
 }: ConsentChecksProps) {
   return (
-    <div className="space-y-4 text-[12.5px] leading-snug text-fg-muted">
-      <div className="space-y-2">
+    <div className="space-y-2.5 text-[12.5px] leading-snug text-fg-muted">
+      <div className="space-y-2.5 rounded-[18px] border border-white/[0.07] bg-white/[0.02] p-3.5">
         <label className="flex items-start gap-2.5">
           <input
             type="checkbox"
@@ -94,18 +94,11 @@ export function ConsentChecks({
             aria-invalid={termsError ? true : undefined}
           />
           <span>
-            <DocLink to="/sartlar">Kullanım Koşulları</DocLink>’nı okudum ve kabul ediyorum. 18 yaşını doldurduğumu ya
-            da 13 yaşını doldurmuş olup veli veya vasimin onayına sahip olduğumu beyan ederim.
+            <DocLink to="/sartlar">Kullanım Koşulları</DocLink>’nı okudum ve kabul ediyorum.
           </span>
         </label>
-        <p className="pl-[26px] text-fg-dim">
-          Öne çıkan hükümler: yapay zeka yanıtları hatalı olabilir ve kullanmadan önce doğrulamanız gerekir; paylaştığınız
-          içerikten siz sorumlusunuz; Plus satın alındığı anda etkinleştiği için cayma hakkı bulunmaz.
-        </p>
         {termsError ? <p className="pl-[26px] text-[12px] text-[color:var(--color-danger)]">{termsError}</p> : null}
-      </div>
 
-      <div className="space-y-2">
         <label className="flex items-start gap-2.5">
           <input
             type="checkbox"
@@ -115,18 +108,30 @@ export function ConsentChecks({
             aria-invalid={noticeError ? true : undefined}
           />
           <span>
-            Kişisel verilerimin işlenmesine ilişkin <DocLink to="/kvkk">KVKK Aydınlatma Metni</DocLink>’ni ve{' '}
-            <DocLink to="/gizlilik">Gizlilik Politikası</DocLink>’nı okudum ve anladım.
+            <DocLink to="/kvkk">KVKK Aydınlatma Metni</DocLink>’ni ve <DocLink to="/gizlilik">Gizlilik Politikası</DocLink>’nı
+            okudum ve anladım.
           </span>
         </label>
         {noticeError ? <p className="pl-[26px] text-[12px] text-[color:var(--color-danger)]">{noticeError}</p> : null}
+
+        <details className="group pl-[26px]">
+          <summary className="cursor-pointer text-[11.5px] font-medium text-fg-dim marker:hidden hover:text-fg-muted [&::-webkit-details-marker]:hidden">
+            Öne çıkan hükümler ve yaş beyanı
+          </summary>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-fg-dim">
+            18 yaşını doldurduğunuzu ya da 13 yaşını doldurmuş olup veli/vasinizin onayına sahip olduğunuzu beyan
+            etmiş olursunuz. Yapay zeka yanıtları hatalı olabilir; kullanmadan önce doğrulamanız gerekir. Paylaştığınız
+            içerikten siz sorumlusunuz. Plus satın alındığı anda etkinleştiği için cayma hakkı bulunmaz.
+          </p>
+        </details>
       </div>
 
       {showOptional && onTrainingChange && onSpecialChange ? (
-        <div className="space-y-2.5">
-          <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-fg-dim">
-            İsteğe bağlı açık rızalar (yalnızca 18 yaşını doldurmuş kullanıcılar)
-          </p>
+        <details className="group rounded-[18px] border border-white/[0.07] bg-white/[0.02] p-3.5">
+          <summary className="cursor-pointer list-none text-[12.5px] font-medium text-fg-muted marker:hidden hover:text-fg [&::-webkit-details-marker]:hidden">
+            İsteğe bağlı açık rızalar (18 yaşını doldurmuş kullanıcılar için)
+          </summary>
+          <div className="mt-3 space-y-2.5">
           <ChoiceRow
             name="consent-training"
             value={training}
@@ -157,7 +162,8 @@ export function ConsentChecks({
             yararlanmanızı etkilemez. Seçimlerinizi dilediğiniz zaman hesabınızdaki gizlilik tercihlerinden
             değiştirebilirsiniz.
           </p>
-        </div>
+          </div>
+        </details>
       ) : null}
     </div>
   )

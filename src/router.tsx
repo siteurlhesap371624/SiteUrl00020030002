@@ -20,6 +20,9 @@ const Links = lazy(() => import('@/routes/Links'))
 const Sss = lazy(() => import('@/routes/Sss'))
 const Yedikule = lazy(() => import('@/routes/Yedikule'))
 const TurkishModels = lazy(() => import('@/routes/TurkishModels'))
+const YerliYapayZeka = lazy(() => import('@/routes/YerliYapayZeka'))
+const TurkYapayZeka = lazy(() => import('@/routes/TurkYapayZeka'))
+const YapayZekaAsistani = lazy(() => import('@/routes/YapayZekaAsistani'))
 const NotFound = lazy(() => import('@/routes/NotFound'))
 
 const Forum = lazy(() => import('@/routes/Forum'))
@@ -56,6 +59,9 @@ export const router = createBrowserRouter([
       { path: '/fiyatlandirma', element: withSuspense(<PricingPage />) },
       { path: '/modeller/yedikule', element: withSuspense(<Yedikule />) },
       { path: '/turkiye-yapay-zeka-modelleri', element: withSuspense(<TurkishModels />) },
+      { path: '/yerli-yapay-zeka', element: withSuspense(<YerliYapayZeka />) },
+      { path: '/turk-yapay-zeka', element: withSuspense(<TurkYapayZeka />) },
+      { path: '/yapay-zeka-asistani', element: withSuspense(<YapayZekaAsistani />) },
       { path: '/sss', element: withSuspense(<Sss />) },
       { path: '/hakkimizda', element: withSuspense(<About />) },
       { path: '/iletisim', element: withSuspense(<Contact />) },

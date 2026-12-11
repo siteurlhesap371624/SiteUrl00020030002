@@ -46,7 +46,7 @@ export default function Privacy() {
               items={[
                 'Verilerinizi satmıyoruz, reklam amacıyla kullanmıyor ve reklam ağlarıyla paylaşmıyoruz.',
                 'Sitede analiz, reklam veya izleme çerezi bulunmuyor.',
-                'Mesajlarınız, yanıt üretilebilmesi için seçtiğiniz modele iletilir. Qwen3.6 ABD’deki Groq altyapısında, Yedikule 1.4 ise Türkiye’deki kendi sunucularımızda çalışır.',
+                'Mesajlarınız, yanıt üretilebilmesi için seçtiğiniz modele iletilir. DeepSeek V4.1 Flash Türkiye’deki EVREN altyapısında, Qwen3.6 ABD’deki Groq altyapısında (yalnızca arka plan yedeği ve başlık üretiminde), Yedikule 1.4 ise Türkiye’deki kendi sunucularımızda çalışır. Eklediğiniz görseller en fazla 4 saat sunucuda tutulur ve sonra kalıcı olarak silinir; belgelerinizin aslı sunucuya yüklenmez, yalnızca cihazınızda çıkarılan metni gönderilir.',
                 'Sohbetleriniz yalnızca ayrıca açık rıza verirseniz model geliştirmede kullanılır; bu seçenek varsayılan olarak kapalıdır.',
                 'Hesabınızı uygulama veya web üzerinden dilediğiniz zaman kalıcı olarak silebilirsiniz.',
               ]}
@@ -129,15 +129,16 @@ export default function Privacy() {
         <Section id="yapay-zeka" number={5} title="Yapay zeka modelleri ve mesajlarınız">
           <List
             items={[
+              <><strong className="text-fg">DeepSeek V4.1 Flash:</strong> Bu model, Savunma Sanayii Başkanlığı’nın EVREN platformu üzerinden Türkiye’deki altyapıda çalıştırılır. Mesajınız, sohbet geçmişinin modele verilen bölümü, adınız, kişiselleştirme talimatınız ve eklediğiniz görseller ile belgelerinizden cihazınızda çıkarılan metinler yanıt üretilmesi için EVREN’e iletilir. EVREN, kullanım verilerini KVKK kapsamında işlediğini; org düzeyinde corpus izni ve kullanıcı düzeyinde unutulma (tombstone) mekanizmaları bulunduğunu belirtir. Görseller sunucumuzda en fazla 4 saat tutulur ve sonra kalıcı olarak silinir; belge metinleri de aynı süre sonunda sunucumuzdan silinir. Belge dosyalarının aslı sunucuya yüklenmez.</>,
               <><strong className="text-fg">Yedikule 1.4:</strong> Kendi geliştirdiğimiz bu model, Türkiye’deki kendi sunucularımızda çalışır. Mesajlarınız modele kendi altyapımız içinde iletilir; üçüncü taraf bir tünel hizmetinden geçmez ve Groq’a gönderilmez.</>,
-              <><strong className="text-fg">Qwen3.6:</strong> Açık kaynak bu model, ABD merkezli Groq, Inc. altyapısında çalıştırılır. Mesajınız, sohbet geçmişinin modele verilen bölümü, adınız ve kişiselleştirme talimatınız yanıt üretilmesi için Groq’a iletilir. Bu sohbetlerin başlıkları da Groq üzerinden üretilir. Qwen3.6 yanıt veremediğinde yanıt, aynı Groq altyapısında çalışan yedek açık kaynak modellerle üretilebilir.</>,
+              <><strong className="text-fg">Qwen3.6:</strong> Açık kaynak bu model, ABD merkezli Groq, Inc. altyapısında çalıştırılır ve artık arayüzden seçilemez; yalnızca DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür. Bu durumda mesajınız, sohbet geçmişinin modele verilen bölümü, adınız ve kişiselleştirme talimatınız yanıt üretilmesi için Groq’a iletilir; eklediğiniz görseller yedek modele iletilmez (belgenizin çıkarılan metni metin olarak gider). Sohbet başlıkları DeepSeek V4.1 Flash sohbetlerinde Groq üzerinden üretilir; Yedikule 1.4 sohbetlerinde başlık ilk mesajdan yerel olarak türetilir.</>,
               <><strong className="text-fg">Agent ve web araması:</strong> Model, isteğinize göre arama sorguları oluşturabilir ve internet sayfalarını okuyabilir. Sorgular kendi arama altyapımız üzerinden arama motorlarına, gerektiğinde Brave Search veya Tavily’ye iletilir; sayfalar sunucumuz tarafından getirilir. Sorgulara adınız, e-posta adresiniz, hesap bilgileriniz ve IP adresiniz eklenmez, ancak sorguların içeriği mesajınızdan türetilebilir. Arama motorları sorguları kendi adlarına veri sorumlusu olarak işler; bu nedenle mesajlarınıza ve görevlerinize kişisel veri yazmamanızı rica ederiz.</>,
             ]}
           />
           <p>
-            Groq, kendisine iletilen verileri yalnızca hizmetin sunulması amacıyla, veri işleyen olarak
-            bizim adımıza işler. Mesajlarınıza başkalarına ait kişisel veri, şifre, banka bilgisi veya gizli bilgi
-            yazmamanızı öneririz.
+            EVREN ve Groq, kendilerine iletilen verileri yalnızca hizmetin sunulması amacıyla, veri işleyen olarak
+            bizim adımıza işler. Mesajlarınıza ve eklediğiniz görsel/belgelere başkalarına ait kişisel veri, şifre,
+            banka bilgisi veya gizli bilgi koymamanızı öneririz.
           </p>
         </Section>
 
@@ -165,7 +166,7 @@ export default function Privacy() {
         <Section id="aktarim" number={8} title="Kimlerle paylaşıyoruz">
           <p>
             Kişisel verilerinizi yalnızca hizmeti sunabilmek için gereken hizmet sağlayıcılarına, aşağıda belirtilen
-            amaçlarla ve gerekli olduğu ölçüde aktarırız. Groq, Inc., Cloudflare, Inc. ve Resend veri
+            amaçlarla ve gerekli olduğu ölçüde aktarırız. EVREN, Groq, Inc., Cloudflare, Inc. ve Resend veri
             işleyen olarak bizim adımıza ve bu sağlayıcıların hizmet şartları çerçevesinde çalışır. Google LLC, GitHub, Inc. ve
             arama motorları ise kendilerine iletilen verileri kendi adlarına veri sorumlusu olarak işler.
           </p>

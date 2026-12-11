@@ -37,10 +37,17 @@ export function CategoryBadge({ category, className }: { category: ForumCategory
 }
 
 export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
+  const seed = Array.from(String(name || '?')).reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+  const hue = seed % 360
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-3)] border border-[color:var(--color-border-strong)] font-semibold text-fg-muted"
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white/90 ring-1 ring-white/10"
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.38,
+        background: `linear-gradient(135deg, hsl(${hue} 42% 34%), hsl(${(hue + 45) % 360} 48% 22%))`,
+      }}
       aria-hidden
     >
       {getInitials(name)}

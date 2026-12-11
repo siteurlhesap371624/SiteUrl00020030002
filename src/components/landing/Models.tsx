@@ -27,7 +27,7 @@ const capabilities = [
 
 export function Models() {
   return (
-    <section id="models" className="border-t border-[color:var(--color-border)] py-24 md:py-28">
+    <section id="models" className="py-24 md:py-28">
       <div className="container-content">
         <Reveal className="max-w-2xl">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-fg-dim">Modeller</p>

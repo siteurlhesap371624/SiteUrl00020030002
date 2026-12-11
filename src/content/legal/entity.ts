@@ -1,11 +1,11 @@
 export const LEGAL_VERSIONS = {
-  terms: '2026-11',
-  privacy: '2026-11',
-  training: '2026-11',
-  plus: '2026-11',
+  terms: '2026-12',
+  privacy: '2026-12',
+  training: '2026-12',
+  plus: '2026-12',
 } as const
 
-export const LEGAL_UPDATED = '20 Kasım 2026'
+export const LEGAL_UPDATED = '11 Aralık 2026'
 
 export const CONTROLLER = {
   person: 'Ahmet Karakuş',
@@ -37,8 +37,13 @@ export const IMPRINT_ROWS: [string, string][] = [
 export const CONTROLLER_LINE = `${CONTROLLER.person} (${CONTROLLER.brand} hizmetini ${CONTROLLER.tradeName} proje adıyla geliştiren ve işleten gerçek kişi)`
 
 export const PLUS_OFFER = {
-  price: '49,99',
-  features: ['Sohbet başına sınırsız mesaj', 'Günde 150 agent görevi', 'Birebir e-posta desteği'],
+  price: '169,99',
+  features: [
+    'Ücretsiz plandan 2 kat daha fazla günlük kullanım hakkı',
+    'Her gün çok daha fazla agent görevi çalıştırma hakkı',
+    'Görsel ve belgede artırılmış günlük haklar',
+    'Birebir e-posta desteği',
+  ],
 } as const
 
 export const LEGAL_DOCUMENTS = [

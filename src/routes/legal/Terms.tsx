@@ -69,7 +69,7 @@ export default function Terms() {
               <><strong className="text-fg">Misafir kullanıcı:</strong> Hesap oluşturmadan, sınırlı sayıda soruyla hizmeti deneyen kullanıcı.</>,
               <><strong className="text-fg">Girdi:</strong> Hizmete gönderdiğiniz mesajlar, görev metinleri, kişiselleştirme talimatları, dosyalar, görseller ve Sosyal bölümdeki paylaşımlarınız.</>,
               <><strong className="text-fg">Çıktı:</strong> Yapay zeka modellerinin girdilerinize karşılık ürettiği yanıtlar, özetler, kodlar, tablolar ve diğer dosyalar.</>,
-              <><strong className="text-fg">Plus:</strong> Google Play üzerinden tek seferlik ödemeyle satın alınan ve hesabınıza ek kullanım hakları tanıyan dijital hizmet.</>,
+              <><strong className="text-fg">Plus:</strong> Google Play üzerinden aylık abonelikle satın alınan ve hesabınıza ek kullanım hakları tanıyan dijital hizmet.</>,
             ]}
           />
         </Section>
@@ -123,9 +123,11 @@ export default function Terms() {
 
         <Section id="yapay-zeka" number={5} title="Hizmetin kapsamı ve yapay zeka çıktılarının niteliği">
           <p>
-            Marul AI bir yapay zeka hizmetidir. Yanıtlar, kendi geliştirdiğimiz Yedikule 1.4 modeli ve açık kaynak Qwen3.6
-            modeli gibi dil modelleri tarafından otomatik olarak üretilir; bir insan tarafından yazılmaz veya
-            gönderilmeden önce kontrol edilmez.
+            Marul AI bir yapay zeka hizmetidir. Yanıtlar; DeepSeek V4.1 Flash modeli, açık kaynak Qwen3.6 modeli ve
+            kendi geliştirdiğimiz Yedikule 1.4 modeli gibi dil modelleri tarafından otomatik olarak üretilir; bir
+            insan tarafından yazılmaz veya gönderilmeden önce kontrol edilmez. Hangi modelin kullanılacağı sohbet
+            ekranında seçiminize göre belirlenir; bir modele ulaşılamadığında yanıt, koşullara göre yedek modelle
+            üretilebilir.
           </p>
           <List
             items={[
@@ -137,6 +139,7 @@ export default function Terms() {
               'Güvenlik filtreleri bazı istekleri reddedebilir veya yanıtları sınırlayabilir. Filtreler kusursuz değildir; uygunsuz bir çıktıyla karşılaşırsanız bize bildirmenizi rica ederiz.',
               'Yedikule 1.4 deneysel bir modeldir ve zaman zaman kullanılamayabilir. Hizmette sunulan modelleri, sürümlerini ve sağlayıcılarını değiştirebiliriz.',
               'Ücretsiz ve misafir kullanım, mevcut kapasite ölçüsünde ve en iyi çaba esasıyla sunulur; belirli bir erişilebilirlik süresi veya yanıt hızı taahhüdü içermez.',
+              'Hizmet, teknik imkânlar ölçüsünde ve olduğu gibi (as-is) sunulur; kesintisiz ve hatasız çalışma garanti edilmez. Sunucu bakımı, arıza, yoğunluk veya üçüncü taraf model ve altyapı sağlayıcılarının kesintileri nedeniyle hizmette geçici gecikmeler, yavaşlamalar veya aksamalar yaşanabilir. Bu tür kesintiler, kötüye kullanım hâlleri dışında, ayrıca tazminat veya bedel indirimi doğurmaz.',
               'Sohbet geçmişi ve agent tarafından üretilen dosyalar, Gizlilik Politikası’nda belirtilen süreler boyunca saklanır. Önemli içeriklerin bir kopyasını kendiniz saklamanızı öneririz.',
               'Mevzuatın gerektirmesi halinde yapay zeka ile üretilen içeriklere bunu belirten etiket veya işaret ekleyebiliriz.',
             ]}
@@ -227,21 +230,22 @@ export default function Terms() {
         <Section id="plus" number={10} title="Ücretsiz kullanım, Plus ve ödemeler">
           <SubSection title="Ücretsiz ve misafir kullanım">
             <p>
-              Ücretsiz ve misafir kullanımın sınırları (mesaj sayısı, agent görevi sayısı ve benzerleri) fiyatlandırma
-              sayfasında ve uygulamada ilan edilir. Ücretsiz hizmetin kapsamını ve sınırlarını yalnızca 11. maddede
-              sayılan sebeplerle değiştirebiliriz; değişiklikler fiyatlandırma sayfasında ilan edilir.
+              Ücretsiz ve misafir kullanımın sınırları (günlük token bazlı kullanım hakkı, agent görevi sayısı, görsel ve
+              belge ekleme sayıları ve benzerleri) fiyatlandırma sayfasında ve uygulamada ilan edilir. Ücretsiz
+              hizmetin kapsamını ve sınırlarını yalnızca 11. maddede sayılan sebeplerle değiştirebiliriz;
+              değişiklikler fiyatlandırma sayfasında ilan edilir.
             </p>
           </SubSection>
           <SubSection title="Plus">
             <List
               items={[
-                'Plus şu anda yalnızca Android uygulaması içinden, Google Play üzerinden tek seferlik ödemeyle satın alınabilir. Otomatik olarak yenilenmez ve tekrar eden bir ödeme içermez. Satış fiyatı, vergiler dahil olarak satın alma anında gösterilen tutardır.',
-                'Plus’ın satıcısı ve hizmet sağlayıcısı Marul AI’dır. Ödeme, Google Play aracılığıyla Google tarafından tahsil edilir; kart veya ödeme bilgileriniz bize iletilmez. Satın alma işlemi ayrıca Google Play Hizmet Şartları’na tabidir.',
-                'Plus’ın sağladığı haklar satın alma anında ilan edilen haklardır. “Sınırsız” olarak ifade edilen haklar; hizmetin güvenliği ve diğer kullanıcıların adil kullanımı için uygulanan teknik hız sınırları ve kötüye kullanım önlemleri saklı kalmak kaydıyla sunulur.',
-                'Plus, satın alındığı hesaba tanımlanır, başka bir hesaba devredilemez ve hesabınız açık kaldığı ve hizmet sunulduğu sürece geçerlidir. Google Play üzerinden iadesi yapılan veya iptal edilen satın alımlarda Plus hakkı hesaptan otomatik olarak kaldırılır. Hesabınızı silmeniz halinde Plus hakkınız bu hesapla birlikte sona erer. Aynı e-posta adresiyle yeniden hesap açarsanız aynı Google Play satın alımını “Satın almayı geri yükle” seçeneğiyle yeni hesabınıza tanımlatabilirsiniz; satın alım başka bir e-posta adresine ait hesaba aktarılamaz.',
+                'Plus şu anda yalnızca Android uygulaması içinden, Google Play üzerinden aylık abonelikle satın alınabilir. Abonelik, iptal edilmedikçe her dönem sonunda aynı koşullarla yenilenir. Satış fiyatı, vergiler dahil olarak satın alma anında gösterilen tutardır.',
+                'Plus’ın satıcısı ve hizmet sağlayıcısı Marul AI’dır. Ödeme ve yenileme, Google Play aracılığıyla Google tarafından yönetilir; kart veya ödeme bilgileriniz bize iletilmez. Satın alma işlemi ayrıca Google Play Hizmet Şartları’na ve Google Play’in abonelik politikalarına tabidir.',
+                'Plus’ın sağladığı haklar satın alma anında ilan edilen haklardır. Günlük kullanım sınırları; hizmetin güvenliği, kapasitesi ve diğer kullanıcıların adil kullanımı için uygulanır ve sınır dolduğunda hizmet, hakkın yenileneceği döneme kadar kullanılamaz.',
+                'Plus, satın alındığı hesaba tanımlanır, başka bir hesaba devredilemez ve içinde bulunulan abonelik dönemi boyunca geçerlidir. Aboneliğinizi Google Play üzerinden istediğiniz zaman iptal edebilirsiniz; iptal, dönem sonuna kadar haklarınızı etkilemez ve dönem sonunda yenileme yapılmaz. Google Play üzerinden iadesi yapılan veya dönemi sona eren satın alımlarda Plus hakkı hesaptan otomatik olarak kaldırılır. Hesabınızı silmeniz halinde Plus hakkınız bu hesapla birlikte sona erer. Aynı e-posta adresiyle yeniden hesap açarsanız aktif aboneliğinizi “Satın almayı geri yükle” seçeneğiyle yeni hesabınıza tanımlatabilirsiniz; satın alım başka bir e-posta adresine ait hesaba aktarılamaz.',
                 'Plus, cayma süresi dolmadan açık onayınızla ifasına başlanan ve elektronik ortamda anında ifa edilen bir hizmettir. Bu nedenle Mesafeli Sözleşmeler Yönetmeliği’nin 15. maddesinin birinci fıkrasının (h) ve (ğ) bentleri uyarınca cayma hakkı bulunmamaktadır. Satın alma öncesinde bu konudaki açık onayınız ayrıca alınır.',
                 'Plus haklarını, aşağıdaki 11. maddede sayılan haklı sebepler olmadıkça aleyhinize daraltmayız. Haklı bir sebeple esaslı bir daraltma gerekirse bunu en az 30 gün önceden bildiririz; bu durumda kanundan doğan haklarınız saklıdır ve talebiniz üzerine kullanılmayan süreye isabet eden bedel aşağıdaki esasla iade edilir.',
-                'Plus bedeli 24 aylık kullanım süresi esas alınarak belirlenmiştir. Bu süre dolmadan hizmeti tamamen sona erdirmemiz, hesabınızı haklı bir sebep olmaksızın kapatmamız veya aleyhinize olan bir koşul değişikliğini onaylamamanız halinde, talebiniz üzerine bedelin kullanılmayan aylara isabet eden kısmı size iade edilir.',
+                'Plus bedeli aylık dönemler hâlinde tahsil edilir. Hizmeti tamamen sona erdirmemiz, hesabınızı haklı bir sebep olmaksızın kapatmamız veya aleyhinize olan bir koşul değişikliğini onaylamamanız halinde, talebiniz üzerine içinde bulunulan dönemin kullanılmayan kısmına isabet eden bedel size iade edilir.',
                 'Plus ile ilgili iade ve şikâyet taleplerinizi Google Play’in iade süreci üzerinden veya doğrudan bize e-posta ile iletebilirsiniz. Tüketici olarak kanundan doğan haklarınız saklıdır.',
                 <>Plus’a ilişkin ön bilgilendirme formu ve mesafeli satış sözleşmesi{' '}<a className="text-fg hover:underline" href="/plus-satis-sozlesmesi">ayrı bir sayfada</a> yayımlanır ve bu koşulların ayrılmaz parçasıdır.</>,
                 'Hizmeti tamamen sona erdirmeye karar vermemiz halinde bunu en az 30 gün önceden duyururuz ve yukarıdaki esasla iade yaparız.',
@@ -286,7 +290,7 @@ export default function Terms() {
             items={[
               'Sorumluluğumuz kanuna göre belirlenir ve kusurumuza dayanır. Hizmetin ve çıktıların niteliği 5. maddede tanımlanmıştır; çıktıların bu maddede açıklanan nitelikleri taşıması, hizmetin sözleşmeye aykırı olduğu anlamına gelmez.',
               'Çıktıları doğrulamadan kullanmanız veya çıktılara dayanarak karar vermeniz sonucunda doğan zararlar, 5. madde uyarınca sizin sorumluluğunuzdadır; bu zararların doğmasında kusurumuz bulunması hali saklıdır.',
-              'Kusurumuz bulunmayan hallerde; özellikle sizin veya üçüncü kişilerin kusurundan, cihazınızdaki veya internet bağlantınızdaki sorunlardan, şifrenizin sizin kusurunuzla başkalarınca ele geçirilmesinden ve kusurumuz olmaksızın üçüncü taraf altyapı hizmetlerinde (ör. Google, Groq, Cloudflare) yaşanan kesinti ve hatalardan doğan zararlardan sorumlu değiliz. Yardımcı kişilerimizin ve altyapı sağlayıcılarımızın fiillerinden 6098 sayılı Türk Borçlar Kanunu’nun 116. maddesi uyarınca sorumluluğumuz saklıdır.',
+              'Kusurumuz bulunmayan hallerde; özellikle sizin veya üçüncü kişilerin kusurundan, cihazınızdaki veya internet bağlantınızdaki sorunlardan, şifrenizin sizin kusurunuzla başkalarınca ele geçirilmesinden ve kusurumuz olmaksızın üçüncü taraf altyapı hizmetlerinde (ör. Google, EVREN, Groq, Cloudflare) yaşanan kesinti ve hatalardan doğan zararlardan sorumlu değiliz. Yardımcı kişilerimizin ve altyapı sağlayıcılarımızın fiillerinden 6098 sayılı Türk Borçlar Kanunu’nun 116. maddesi uyarınca sorumluluğumuz saklıdır.',
               'Bu madde; kastımız veya ağır kusurumuz, kişilerin hayatına, vücut bütünlüğüne veya sağlığına verilen zararlar, kişisel verilerin korunmasına ilişkin kanuni yükümlülüklerimiz ve tüketici olarak 6502 sayılı Kanun’dan doğan haklarınız bakımından sorumluluğumuzu sınırlamaz.',
               'Tüketici sıfatı taşımayan kullanıcılar bakımından ayrıca 15. madde uygulanır.',
             ]}

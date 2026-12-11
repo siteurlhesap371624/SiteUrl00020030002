@@ -94,7 +94,7 @@ export default function Kvkk() {
             Yurt dışındaki sağlayıcılara aktarım hizmetin sunulması (KVKK md. 5/2-c) ve güvenliğinin sağlanması
             (KVKK md. 5/2-f) amaçlarıyla yapılır. Kişisel Verileri Koruma Kurulu ABD için yeterlilik kararı
             vermemiştir; bu nedenle yurt dışına iletilen verileriniz Türkiye’deki koruma düzeyini sağlamayabilecek bir
-            hukuk düzeninde işlenebilir. Veri işleyen sıfatıyla çalışan sağlayıcılar (Groq, Cloudflare, Resend)
+            hukuk düzeninde işlenebilir. Veri işleyen sıfatıyla çalışan sağlayıcılar (EVREN, Groq, Cloudflare, Resend)
             verileri bizim adımıza, kendi hizmet şartları çerçevesinde ve yalnızca hizmetin sunulması amacıyla
             işler. Google, GitHub ve arama motorları kendilerine iletilen verileri kendi
             adlarına veri sorumlusu olarak işler; arama sorgularına kimlik bilgileriniz eklenmez. Hangi verinin hangi sağlayıcıya, hangi durumda aktarıldığı ile geçmişte kullanılan hizmetler Gizlilik

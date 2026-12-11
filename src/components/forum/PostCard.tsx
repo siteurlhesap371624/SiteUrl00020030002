@@ -20,10 +20,10 @@ interface PostCardProps {
 
 function PostCardInner({ post, isAdmin, canInteract, onLike, onRemove, onTogglePin, onBan, onReport }: PostCardProps) {
   return (
-    <article className="group relative rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] transition-colors hover:border-[color:var(--color-border-strong)]">
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 md:px-5">
+    <article className="group relative rounded-[22px] border border-white/[0.07] bg-[color:var(--color-surface)] shadow-[0_10px_36px_-18px_rgba(0,0,0,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.13] hover:shadow-[0_18px_44px_-18px_rgba(0,0,0,0.8)]">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 md:px-5">
         <AuthorLine author={post.author} createdAt={post.createdAt} />
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {post.isPinned ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/10 px-2 py-0.5 text-[10.5px] font-medium text-[color:var(--color-brand-hover)]">
               <Pin className="h-3 w-3" />
@@ -44,8 +44,8 @@ function PostCardInner({ post, isAdmin, canInteract, onLike, onRemove, onToggleP
         </div>
       </div>
 
-      <Link to={`/forum/${post.id}`} className="block px-4 pb-2 pt-3 md:px-5">
-        <h3 className="text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-fg">
+      <Link to={`/forum/${post.id}`} className="block px-4 pb-1 pt-3 md:px-5">
+        <h3 className="text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-fg transition-colors group-hover:text-[color:var(--color-brand-hover)]">
           {post.title}
         </h3>
         {post.excerpt ? (
@@ -54,19 +54,19 @@ function PostCardInner({ post, isAdmin, canInteract, onLike, onRemove, onToggleP
           </p>
         ) : null}
         {post.imageId ? (
-          <div className="mt-3 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)]">
+          <div className="mt-3 overflow-hidden rounded-[16px] border border-white/[0.07]">
             <img
               src={forumImageUrl(post.imageId)}
-              alt=""
+              alt={post.title}
               loading="lazy"
               decoding="async"
-              className="max-h-72 w-full object-cover"
+              className="max-h-72 w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
             />
           </div>
         ) : null}
       </Link>
 
-      <div className="flex items-center gap-1 border-t border-[color:var(--color-border)] px-2.5 py-1.5 md:px-3.5">
+      <div className="flex items-center gap-1 px-2.5 pb-2 pt-1.5 md:px-3.5">
         <button
           type="button"
           disabled={!canInteract}
@@ -88,6 +88,7 @@ function PostCardInner({ post, isAdmin, canInteract, onLike, onRemove, onToggleP
         >
           <MessageCircle className="h-4 w-4" />
           {post.replyCount}
+          <span className="hidden sm:inline">yanıt</span>
         </Link>
       </div>
     </article>

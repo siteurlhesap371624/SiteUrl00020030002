@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { m } from 'framer-motion'
-import { Check, Copy, Hash } from 'lucide-react'
+import { Check, Copy, FileText, Hash, ImageOff } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 import { Markdown } from './Markdown'
 import { TypingDots } from './TypingDots'
 import { AgentTimeline, ArtifactList, FileStream, SourceList, ThinkingPanel } from './AgentPanels'
-import { copyToClipboard, getInitials } from '@/lib/utils'
+import { copyToClipboard, formatBytes, getInitials } from '@/lib/utils'
 import { useChatStore } from '@/lib/store/chat'
-import type { ChatMessage } from '@/lib/api'
+import { useUIStore } from '@/lib/store/ui'
+import { STORAGE_KEYS, config } from '@/lib/config'
+import type { AttachmentRef, ChatMessage } from '@/lib/api'
 
 interface MessageProps {
   message: ChatMessage
@@ -38,6 +40,11 @@ export function Message({ message, authorName }: MessageProps) {
       >
         <div className="group max-w-[85%] md:max-w-[75%]">
           <div className="rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-3 text-[14.5px] text-fg whitespace-pre-wrap leading-relaxed">
+            {message.attachments && message.attachments.length > 0 ? (
+              <div className={message.content ? 'mb-2.5' : ''}>
+                <UserAttachments attachments={message.attachments} />
+              </div>
+            ) : null}
             {message.content}
           </div>
           <div className="mt-1 flex items-center justify-end gap-2 pr-1 text-[11px] text-fg-dim opacity-0 group-hover:opacity-100 transition-opacity">
@@ -79,7 +86,7 @@ export function Message({ message, authorName }: MessageProps) {
         <Logo size={28} showText={false} rounded={false} />
       </div>
       <div className="group min-w-0 flex-1">
-        <ThinkingPanel text={message.reasoning ?? ''} streaming={streaming} />
+        <ThinkingPanel text={message.reasoning ?? ''} streaming={streaming} usage={message.usage} />
         <AgentTimeline steps={steps} pending={timelinePending} />
         <FileStream files={message.files ?? []} chatId={activeChatId} />
         {message.content ? <Markdown content={message.content} /> : showDots ? <TypingDots /> : null}
@@ -89,15 +96,15 @@ export function Message({ message, authorName }: MessageProps) {
         <SourceList sources={message.sources ?? []} />
         <ArtifactList artifacts={otherArtifacts} chatId={activeChatId} />
         <div className="mt-2 flex items-center gap-3 text-[11px] text-fg-dim">
-          {message.usage && message.model === 'yedikule' ? (
+          {message.usage && message.usage.outputTokens > 0 ? (
             <span
-              className="inline-flex items-center gap-1 font-mono tabular-nums"
+              className="inline-flex items-center gap-1 tabular-nums"
               title={`Girdi: ${message.usage.inputTokens} token · Çıktı: ${message.usage.outputTokens} token${
-                message.usage.contextMax ? ` · Bağlam: ${message.usage.contextUsed}/${message.usage.contextMax}` : ''
-              }`}
+                message.usage.reasoningTokens ? ` · Düşünme: ${message.usage.reasoningTokens} token` : ''
+              }${message.usage.contextMax ? ` · Bağlam: ${message.usage.contextUsed}/${message.usage.contextMax}` : ''}`}
             >
               <Hash className="h-3 w-3" />
-              {message.usage.outputTokens} token
+              {message.usage.outputTokens.toLocaleString('tr-TR')} token
             </span>
           ) : null}
           <button
@@ -112,6 +119,102 @@ export function Message({ message, authorName }: MessageProps) {
         </div>
       </div>
     </m.div>
+  )
+}
+
+function UserAttachments({ attachments }: { attachments: AttachmentRef[] }) {
+  const images = attachments.filter((a) => a.kind === 'image')
+  const docs = attachments.filter((a) => a.kind === 'document')
+  return (
+    <div className="flex flex-col gap-2">
+      {images.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {images.map((a) => (
+            <AttachmentImage key={a.id} item={a} />
+          ))}
+        </div>
+      ) : null}
+      {docs.map((a) => (
+        <div
+          key={a.id}
+          className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/10 bg-black/25 px-2.5 py-1.5"
+          title={a.expired ? 'Belge metni gizlilik süresi dolduğu için artık kullanılamıyor.' : a.name}
+        >
+          <FileText className="h-4 w-4 shrink-0 text-[color:var(--color-brand-hover)]" />
+          <span className="min-w-0 truncate text-[12.5px] text-fg">{a.name}</span>
+          <span className="shrink-0 text-[11px] text-fg-dim">
+            {formatBytes(a.sizeBytes)}
+            {a.expired ? ' · süresi doldu' : ''}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function AttachmentImage({ item }: { item: AttachmentRef }) {
+  const toast = useUIStore((s) => s.toast)
+  const [src, setSrc] = useState<string | null>(item.previewUrl || null)
+  const [failed, setFailed] = useState(Boolean(item.expired))
+
+  useEffect(() => {
+    if (item.expired || item.previewUrl || item.id <= 0) return
+    let alive = true
+    let objectUrl: string | null = null
+    const token = (() => {
+      try {
+        return localStorage.getItem(STORAGE_KEYS.token)
+      } catch {
+        return null
+      }
+    })()
+    fetch(`${config.apiBaseUrl}/chat-attachments/${item.id}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'omit',
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('gone')
+        const blob = await res.blob()
+        objectUrl = URL.createObjectURL(blob)
+        if (!alive) {
+          URL.revokeObjectURL(objectUrl)
+          return
+        }
+        setSrc(objectUrl)
+      })
+      .catch(() => {
+        if (alive) setFailed(true)
+      })
+    return () => {
+      alive = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [item.id, item.expired, item.previewUrl])
+
+  if (failed || item.expired) {
+    return (
+      <button
+        type="button"
+        onClick={() =>
+          toast('Bu görsel, gizlilik amacıyla belirlenen sürenin sonunda sunucudan kalıcı olarak silindi; artık görüntülenemiyor.', {
+            variant: 'warn',
+          })
+        }
+        title="Görsel artık görüntülenemiyor"
+        className="flex h-28 w-40 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/15 bg-white/[0.03] text-fg-dim transition-colors hover:text-fg-muted"
+      >
+        <ImageOff className="h-5 w-5" />
+        <span className="px-2 text-center text-[11px] leading-snug">Görsel artık görüntülenemiyor</span>
+      </button>
+    )
+  }
+  if (!src) {
+    return <div className="h-28 w-40 animate-pulse rounded-xl border border-white/10 bg-white/[0.04]" aria-hidden="true" />
+  }
+  return (
+    <button type="button" onClick={() => window.open(src, '_blank', 'noopener')} title="Görseli tam boy aç" className="shrink-0">
+      <img src={src} alt={item.name} className="max-h-64 w-auto max-w-full rounded-xl border border-white/10 object-cover" />
+    </button>
   )
 }
 

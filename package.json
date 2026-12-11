@@ -17,7 +17,10 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
     "highlight.js": "^11.11.1",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.16.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hook-form": "^7.75.0",
@@ -26,6 +29,7 @@
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.4.3",
     "zustand": "^5.0.13"
   },

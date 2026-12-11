@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Check, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Reveal } from '@/components/ui/Reveal'
 import { config } from '@/lib/config'
+import { cn } from '@/lib/utils'
 
 interface Plan {
   name: string
+  badge?: string
   price: string
   period: string
   description: string
@@ -13,6 +15,7 @@ interface Plan {
   ctaHref: string
   external?: boolean
   highlight?: boolean
+  premium?: boolean
   features: string[]
   footnote?: string
 }
@@ -25,56 +28,55 @@ const plans: Plan[] = [
     description: 'Hesap oluşturmadan denemek için.',
     ctaLabel: 'Hemen dene',
     ctaHref: '/sohbet',
-    features: [
-      'Oturum başına 10 mesaj',
-      'Tüm modellere erişim',
-      'Konuşma geçmişi cihazınızda',
-    ],
-    footnote: 'Limit sıfırlamak için kayıt olun.',
+    features: ['Sınırlı misafir soru hakkı', 'Tüm modellere erişim', 'Günde 1 görsel + 1 belge hakkı', 'Konuşma geçmişi cihazınızda'],
+    footnote: 'Limit dolunca ücretsiz hesap oluşturun.',
   },
   {
     name: 'Ücretsiz',
+    badge: 'Tavsiye edilen',
     price: '0',
     period: 'TL',
-    description: 'Bireysel günlük kullanım için.',
+    description: 'Her gün yenilenen kullanım hakkıyla günlük işleriniz için.',
     ctaLabel: 'Hesap oluştur',
     ctaHref: '/kayit',
     highlight: true,
     features: [
-      'Sohbet başına 25 mesaj',
+      'Token bazlı günlük kullanım hakkı',
       'Sınırsız sohbet oluşturma',
       'Konuşma geçmişi senkron',
-      'Kişiselleştirme talimatları',
-      'Günde 25 agent görevi',
+      'Kişiselleştirme talimatı',
+      'Her gün agent görevi çalıştırma',
+      'Görsel ve belge ekleme',
       'Web araması ve agent modu',
     ],
   },
   {
     name: 'Plus',
-    price: '49,99',
-    period: 'TL · tek seferlik',
-    description: 'Bir kez öde, sınırsız sohbet et.',
+    badge: '2 kat hak',
+    price: '169,99',
+    period: 'TL / ay',
+    description: 'Ücretsiz plandan 2 kat daha fazla günlük kullanım hakkı; yoğun kullanım için.',
     ctaLabel: 'Uygulamada satın al',
     ctaHref: config.playStoreUrl,
     external: true,
+    premium: true,
     features: [
-      'Sohbet başına sınırsız mesaj',
-      'Günde 150 agent görevi',
-      'Tek seferlik ödeme, abonelik yok',
+      'Ücretsiz plandan 2 kat daha fazla günlük kullanım hakkı',
+      'Çok daha fazla agent görevi',
+      'Görsel ve belgede artırılmış haklar',
+      'Aylık abonelik — istediğiniz an iptal edin',
       'Birebir e-posta desteği',
     ],
-    footnote: 'Tek seferlik ödeme, yenileme yok. Şu an yalnızca Android uygulaması üzerinden. Sınırsız haklara adil kullanım amaçlı hız sınırları uygulanır.',
+    footnote: 'Aylık aboneliktir; Google Play üzerinden yönetilir. Şu an yalnızca Android uygulaması üzerinden satın alınabilir. İptal, dönem sonuna kadar haklarınızı etkilemez.',
   },
 ]
 
 export function Pricing() {
   return (
-    <section id="pricing" className="py-24 md:py-28 border-t border-[color:var(--color-border)]">
+    <section id="pricing" className="py-24 md:py-28">
       <div className="container-content">
-        <Reveal className="max-w-2xl">
-          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-fg-dim">
-            Fiyatlandırma
-          </p>
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-fg-dim">Fiyatlandırma</p>
           <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold tracking-[-0.025em]">
             Şeffaf, basit, abartısız.
           </h2>
@@ -83,65 +85,72 @@ export function Pricing() {
           </p>
         </Reveal>
 
-        <div className="mt-12 flex flex-col gap-3">
+        <div className="mt-14 grid auto-rows-fr items-stretch gap-4 lg:grid-cols-3 lg:gap-5">
           {plans.map((p, i) => (
-            <Reveal key={p.name} delay={i * 90}>
+            <Reveal key={p.name} delay={i * 90} className="h-full">
               <div
-                className={
-                  'group relative rounded-[var(--radius-xl)] border transition-colors ' +
-                  (p.highlight
-                    ? 'border-[color:var(--color-brand)]/35 bg-[linear-gradient(100deg,rgba(16,185,129,0.07),rgba(16,185,129,0.01)_45%,transparent)]'
-                    : 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] hover:border-[color:var(--color-border-bright)]')
-                }
+                className={cn(
+                  'relative flex h-full flex-col rounded-[28px] border p-7 transition-all duration-300',
+                  p.premium
+                    ? 'border-[color:var(--color-brand)]/45 bg-[linear-gradient(180deg,rgba(16,185,129,0.10),rgba(16,185,129,0.015)_55%)] shadow-[0_24px_70px_-24px_rgba(16,185,129,0.35)] lg:-translate-y-2'
+                    : p.highlight
+                      ? 'border-white/[0.12] bg-[color:var(--color-surface-2)] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]'
+                      : 'border-white/[0.07] bg-[color:var(--color-surface)] hover:border-white/[0.12]',
+                )}
               >
-                {p.highlight ? (
-                  <span className="absolute left-0 top-7 h-10 w-[3px] rounded-r-full bg-[color:var(--color-brand)]" />
+                {p.badge ? (
+                  <span
+                    className={cn(
+                      'absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-semibold tracking-wide',
+                      p.premium
+                        ? 'bg-[color:var(--color-brand)] text-black'
+                        : 'border border-white/10 bg-[color:var(--color-surface-3)] text-fg',
+                    )}
+                  >
+                    {p.premium ? <Sparkles className="h-3 w-3" /> : null}
+                    {p.badge}
+                  </span>
                 ) : null}
 
-                <div className="grid items-center gap-7 p-7 md:grid-cols-[15rem_1fr_13rem] md:gap-9 md:p-8">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <h3 className="text-[18px] font-semibold tracking-[-0.01em]">{p.name}</h3>
-                      {p.highlight ? (
-                        <span className="rounded-full border border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/10 px-2 py-[3px] text-[10.5px] font-medium tracking-wide text-[color:var(--color-brand-hover)]">
-                          Tavsiye edilen
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1.5 text-[13px] text-fg-muted leading-relaxed">{p.description}</p>
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-[34px] font-semibold tracking-[-0.03em] leading-none">{p.price}</span>
-                      <span className="text-[13px] text-fg-muted">{p.period}</span>
-                    </div>
-                  </div>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{p.name}</h3>
+                <p className="mt-1.5 min-h-[2.6em] text-[13px] leading-relaxed text-fg-muted">{p.description}</p>
 
-                  <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 md:border-x md:border-[color:var(--color-border)] md:px-9">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-[13px]">
-                        <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-[color:var(--color-brand-hover)]" />
-                        <span className="text-fg-muted leading-relaxed">{f}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <span className="text-[36px] font-semibold tracking-[-0.03em] leading-none">{p.price}</span>
+                  <span className="text-[13px] text-fg-muted">{p.period}</span>
+                </div>
 
-                  <div>
-                    {p.external ? (
-                      <a href={p.ctaHref} target="_blank" rel="noreferrer">
-                        <Button variant={p.highlight ? 'primary' : 'outline'} full>
-                          {p.ctaLabel}
-                        </Button>
-                      </a>
-                    ) : (
-                      <Link to={p.ctaHref}>
-                        <Button variant={p.highlight ? 'primary' : 'outline'} full>
-                          {p.ctaLabel}
-                        </Button>
-                      </Link>
-                    )}
-                    {p.footnote ? (
-                      <p className="mt-3 text-[11.5px] leading-relaxed text-fg-dim">{p.footnote}</p>
-                    ) : null}
-                  </div>
+                <ul className="mt-6 space-y-2.5">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-[13.5px]">
+                      <span
+                        className={cn(
+                          'mt-0.5 inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full',
+                          p.premium ? 'bg-[color:var(--color-brand)]/20 text-[color:var(--color-brand-hover)]' : 'bg-white/[0.06] text-[color:var(--color-brand-hover)]',
+                        )}
+                      >
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <span className="text-fg-muted leading-relaxed">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto pt-8">
+                  {p.external ? (
+                    <a href={p.ctaHref} target="_blank" rel="noreferrer" className="block">
+                      <Button variant={p.premium ? 'primary' : 'outline'} full>
+                        {p.ctaLabel}
+                      </Button>
+                    </a>
+                  ) : (
+                    <Link to={p.ctaHref} className="block">
+                      <Button variant={p.highlight ? 'primary' : 'outline'} full>
+                        {p.ctaLabel}
+                      </Button>
+                    </Link>
+                  )}
+                  <p className="mt-3 min-h-[3.4em] text-[11.5px] leading-relaxed text-fg-dim">{p.footnote ?? ''}</p>
                 </div>
               </div>
             </Reveal>

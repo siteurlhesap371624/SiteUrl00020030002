@@ -13,6 +13,8 @@ import { TypingDots } from '@/components/chat/TypingDots'
 import { WelcomeView } from '@/components/chat/WelcomeView'
 import { PersonalizationDialog } from '@/components/chat/PersonalizationDialog'
 import { ModelInfoDialog } from '@/components/chat/ModelInfoDialog'
+import { ModelSelector } from '@/components/chat/ModelSelector'
+import { LimitDialog } from '@/components/chat/LimitDialog'
 import { SubscriptionDialog } from '@/components/chat/SubscriptionDialog'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
@@ -31,6 +33,8 @@ export default function Chat() {
   const loadChats = useChatStore((s) => s.loadChats)
   const workspace = useChatStore((s) => s.workspace)
   const loadWorkspace = useChatStore((s) => s.loadWorkspace)
+  const limitHit = useChatStore((s) => s.limitHit)
+  const clearLimitHit = useChatStore((s) => s.clearLimitHit)
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -52,9 +56,10 @@ export default function Chat() {
   }, [authHydrated, userId, loadChats])
 
   useEffect(() => {
-    const requested = searchParams.get('model') as ModelId | null
-    if (requested === 'yedikule' || requested === 'qwen') {
-      setModel(requested)
+    const requestedRaw = searchParams.get('model')
+    const requested = requestedRaw as ModelId | null
+    if (requested === 'deepseek' || requested === 'yedikule' || requestedRaw === 'ember' || requestedRaw === 'qwen') {
+      setModel(requested === 'yedikule' ? 'yedikule' : 'deepseek')
       const next = new URLSearchParams(searchParams)
       next.delete('model')
       setSearchParams(next, { replace: true })
@@ -87,8 +92,8 @@ export default function Chat() {
 
       <aside
         className={cn(
-          'hidden md:flex shrink-0 border-r border-[color:var(--color-border)] transition-[width] duration-200 ease-snappy overflow-hidden',
-          sidebarCollapsed ? 'w-0 border-r-0' : 'w-[280px]',
+          'hidden md:flex shrink-0 transition-[width] duration-200 ease-snappy overflow-hidden',
+          sidebarCollapsed ? 'w-0' : 'w-[280px]',
         )}
       >
         <Sidebar
@@ -108,7 +113,7 @@ export default function Chat() {
         <div className="absolute inset-0 bg-black/70" onClick={() => setSidebarOpen(false)} />
         <div
           className={cn(
-            'absolute inset-y-0 left-0 w-[82vw] max-w-[320px] border-r border-[color:var(--color-border)] transition-transform',
+            'absolute inset-y-0 left-0 w-[82vw] max-w-[320px] transition-transform',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
@@ -121,8 +126,8 @@ export default function Chat() {
       </div>
 
       <main className="flex h-full min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] bg-[color:var(--color-bg)]/85 backdrop-blur-xl px-3 py-2.5 md:px-5">
-          <div className="flex items-center gap-2 min-w-0">
+        <header className="relative flex items-center gap-3 bg-[color:var(--color-bg)]/85 backdrop-blur-xl px-3 py-2.5 md:px-5">
+          <div className="flex flex-1 items-center gap-2 min-w-0">
             <button
               type="button"
               className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md text-fg-muted hover:text-fg hover:bg-white/[0.05]"
@@ -141,13 +146,15 @@ export default function Chat() {
               {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
             <div className="flex items-center gap-2 min-w-0">
-              <Logo size={20} showText={false} />
               <span className="hidden sm:block text-[13.5px] text-fg-muted truncate">
                 {activeChatTitle}
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="shrink-0">
+            <ModelSelector />
+          </div>
+          <div className="flex flex-1 items-center justify-end gap-2">
             {!user ? (
               <Link to="/giris">
                 <Button size="sm" variant="primary">
@@ -192,9 +199,10 @@ export default function Chat() {
           />
         ) : null}
 
-        <Composer />
+        <Composer onOpenSubscription={() => setOpenSubscription(true)} />
       </main>
 
+      <LimitDialog hit={limitHit} onClose={clearLimitHit} onUpgrade={() => setOpenSubscription(true)} />
       <PersonalizationDialog open={openPersonalization} onClose={() => setOpenPersonalization(false)} />
       <SubscriptionDialog open={openSubscription} onClose={() => setOpenSubscription(false)} />
       <ModelInfoDialog open={openModelInfo} onClose={() => setOpenModelInfo(false)} />

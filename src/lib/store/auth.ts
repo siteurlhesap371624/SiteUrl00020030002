@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { STORAGE_KEYS } from '@/lib/config'
-import { authApi, onTermsRequired, type AuthUser, type LegalState } from '@/lib/api'
+import { authApi, onTermsRequired, onUnauthorized, type AuthUser, type LegalState } from '@/lib/api'
 import { safeJsonParse } from '@/lib/utils'
 import { useForumStore } from '@/lib/store/forum'
 
@@ -97,4 +97,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
 onTermsRequired(() => {
   void useAuthStore.getState().refresh()
+})
+
+onUnauthorized(() => {
+  persist(null, null)
+  useAuthStore.setState({ token: null, user: null, isPremium: false, legal: null, isHydrated: true })
+  useForumStore.getState().reset()
+  void import('@/lib/store/chat').then(({ useChatStore }) => useChatStore.getState().resetSession())
 })

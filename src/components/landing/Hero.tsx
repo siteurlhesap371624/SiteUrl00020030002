@@ -23,12 +23,12 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-            className="mt-6 flex flex-col gap-4 border-t border-[color:var(--color-border)] pt-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
+            className="mt-6 flex flex-col gap-4 pt-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
           >
             <div className="max-w-sm">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-dim">Önizleme</p>
               <p className="mt-2 text-[14px] leading-relaxed text-fg-muted">
-                Yukarıdaki arayüzün tamamı hazır. Yedikule 1.4 ile Türkçe sohbeti şimdi deneyin.
+                Yukarıdaki arayüzün tamamı hazır. DeepSeek V4.1 Flash ile Türkçe sohbeti şimdi deneyin.
               </p>
             </div>
 
@@ -64,24 +64,23 @@ function HeroPreview() {
           background: 'radial-gradient(55% 60% at 50% 40%, rgba(16,185,129,0.18) 0%, transparent 70%)',
         }}
       />
-      <div className="relative overflow-hidden rounded-[18px] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] shadow-[0_40px_140px_-50px_rgba(0,0,0,0.85)]">
+      <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[color:var(--color-surface)] shadow-[0_40px_140px_-50px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.04]">
         <div className="flex items-center justify-between border-b border-[color:var(--color-border)] px-4 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-border-bright)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-border-bright)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-border-bright)]" />
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57] shadow-[inset_0_0_2px_rgba(0,0,0,0.25)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E] shadow-[inset_0_0_2px_rgba(0,0,0,0.25)]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#28C840] shadow-[inset_0_0_2px_rgba(0,0,0,0.25)]" />
           </div>
           <div className="text-[11px] text-fg-dim font-mono">marulai.com.tr/sohbet</div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-[10px] text-fg-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand)] animate-pulse" />
-            <span className="font-mono">Yedikule 1.4</span>
+          <div className="inline-flex items-center rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-[10px] text-fg-muted">
+            <span className="font-mono">DeepSeek V4.1 Flash</span>
           </div>
         </div>
 
         <div className="space-y-5 p-5 md:p-7 text-left">
           <div className="flex justify-end">
             <div className="max-w-[82%] rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-2.5 text-[14px] text-fg">
-              Yeni başlayan bir geliştiriciye monorepo'yu nasıl anlatırsın?
+              Bu belgenin sonuç bölümünü özetleyip yarınki toplantı için 3 maddelik bir gündem çıkarır mısın?
             </div>
           </div>
 
@@ -90,32 +89,32 @@ function HeroPreview() {
               <span className="text-[11px] font-bold text-[color:var(--color-brand-hover)]">M</span>
             </div>
             <div className="flex-1 text-[14px] text-fg leading-relaxed">
-              <p>Tek bir Git deposunda birden fazla projeyi birlikte barındırma yöntemidir.</p>
+              <p>Elbette. Belgenin sonuç bölümünden yarın için gündeminiz:</p>
               <div className="mt-3 space-y-2">
                 <div className="flex items-start gap-2.5">
                   <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand)] shrink-0" />
                   <span>
-                    <strong className="text-fg">Avantaj:</strong> kod paylaşımı, tek atomik commit ve tutarlı
-                    araç zinciri.
+                    <strong className="text-fg">Bütçe onayı:</strong> Son çeyrek harcama planının onay
+                    durumu ve kalan kalemler.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand)] shrink-0" />
                   <span>
-                    <strong className="text-fg">Dezavantaj:</strong> büyüyen depo, uzayan CI süreleri ve
-                    erişim kontrolü.
+                    <strong className="text-fg">Teslim tarihi:</strong> Projenin bu ay kapanışına kalan
+                    kritik adımlar.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand)] shrink-0" />
                   <span>
-                    <strong className="text-fg">Türkçe karşılığı:</strong>{' '}
-                    <span className="font-mono text-[13px] text-fg-muted">tek havuz repo</span>
+                    <strong className="text-fg">Sonraki adım:</strong> Sorumlu kişilerin ve takip
+                    toplantısının belirlenmesi.
                   </span>
                 </div>
               </div>
               <p className="mt-3 text-fg-muted">
-                Küçük ekipler için pratiktir; ölçeklendikçe modüler sınırlar koymak gerekir.
+                İsterseniz bu gündemi tek sayfalık bir dosya olarak da hazırlayabilirim.
                 <span className="ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[color:var(--color-brand-hover)] animate-pulse-dot" />
               </p>
             </div>
@@ -130,9 +129,8 @@ function HeroPreview() {
               <Send className="h-3.5 w-3.5" />
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between px-0.5 text-[10.5px] text-fg-dim">
-            <span>3 / 25 mesaj · ücretsiz plan</span>
-            <span className="font-mono">~1.18s</span>
+          <div className="mt-2 flex items-center px-0.5 text-[10.5px] text-fg-dim">
+            <span>Ücretsiz plan · günlük hak</span>
           </div>
         </div>
       </div>

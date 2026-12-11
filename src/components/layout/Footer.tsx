@@ -27,6 +27,14 @@ const linkGroups = [
     ],
   },
   {
+    title: 'Rehberler',
+    links: [
+      { to: '/yerli-yapay-zeka', label: 'Yerli yapay zeka' },
+      { to: '/turk-yapay-zeka', label: 'Türk yapay zeka asistanı' },
+      { to: '/yapay-zeka-asistani', label: 'Yapay zeka asistanı nedir?' },
+    ],
+  },
+  {
     title: 'Yasal',
     links: [
       { to: '/sartlar', label: 'Kullanım koşulları' },
@@ -42,7 +50,7 @@ const linkGroups = [
 export function Footer() {
   const year = new Date().getFullYear()
   return (
-    <footer className="border-t border-[color:var(--color-border)] bg-[color:var(--color-bg)] mt-24">
+    <footer className="bg-[color:var(--color-bg-elevated)]/60 mt-24 rounded-t-[32px]">
       <div className="container-content py-12">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
           <div className="col-span-2 md:col-span-4">

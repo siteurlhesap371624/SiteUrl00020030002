@@ -36,6 +36,10 @@
 
     <meta name="format-detection" content="telephone=no" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.marulai.com.tr https://marulai.com.tr; font-src 'self' data:; connect-src 'self' https://api.marulai.com.tr https://challenges.cloudflare.com ws://localhost:*; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'"
+    />
 
     <link rel="preconnect" href="https://api.marulai.com.tr" crossorigin />
     <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />

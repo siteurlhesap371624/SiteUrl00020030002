@@ -7,7 +7,7 @@ export default function PricingPage() {
     <>
       <SeoHead
         title="Fiyatlandırma"
-        description="Marul AI misafir, ücretsiz hesap ve tek seferlik Plus planlarının karşılaştırması."
+        description="Marul AI misafir, ücretsiz hesap ve aylık Plus aboneliğinin karşılaştırması."
         path="/fiyatlandirma"
       />
       <div className="pt-16">

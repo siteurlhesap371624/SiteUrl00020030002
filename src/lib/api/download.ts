@@ -1,5 +1,5 @@
 import { config, STORAGE_KEYS } from '@/lib/config'
-import { ApiError } from './client'
+import { ApiError, MAINTENANCE_MESSAGE, userFacingErrorMessage } from './client'
 
 function readToken(): string | null {
   try {
@@ -37,20 +37,17 @@ export async function downloadProtectedFile(path: string, fallbackName: string):
       credentials: 'omit',
     })
   } catch (error) {
-    throw new ApiError('Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edin.', 0, error)
+    throw new ApiError(MAINTENANCE_MESSAGE, 0, null)
   }
 
   if (!response.ok) {
-    let message = 'Dosya indirilemedi.'
+    let payload: unknown = null
     try {
-      const payload = await response.json()
-      if (payload && typeof payload === 'object' && typeof (payload as { error?: unknown }).error === 'string') {
-        message = (payload as { error: string }).error
-      }
+      payload = await response.json()
     } catch {
-      message = response.status === 404 ? 'Dosya bulunamadı.' : message
+      payload = null
     }
-    throw new ApiError(message, response.status, null)
+    throw new ApiError(userFacingErrorMessage(response.status, payload), response.status, payload)
   }
 
   const blob = await response.blob()

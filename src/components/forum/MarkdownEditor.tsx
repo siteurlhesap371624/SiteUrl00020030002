@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Bold, Code2, Eye, Heading2, Italic, Link2, List, ListOrdered, Pencil, Quote } from 'lucide-react'
+import { Bold, Code, Code2, Eye, Heading2, Italic, Link2, List, ListOrdered, Pencil, Quote } from 'lucide-react'
 import { Markdown } from '@/components/chat/Markdown'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +26,7 @@ const TOOLS: { icon: typeof Bold; label: string; action: ToolAction }[] = [
   { icon: ListOrdered, label: 'Numaralı liste', action: { kind: 'line', prefix: '1. ' } },
   { icon: Quote, label: 'Alıntı', action: { kind: 'line', prefix: '> ' } },
   { icon: Code2, label: 'Kod', action: { kind: 'wrap', prefix: '`', suffix: '`', placeholder: 'kod' } },
+  { icon: Code, label: 'Kod bloğu', action: { kind: 'wrap', prefix: '```\n', suffix: '\n```', placeholder: 'kod bloğu' } },
   { icon: Link2, label: 'Bağlantı', action: { kind: 'link' } },
 ]
 
@@ -94,7 +95,7 @@ export function MarkdownEditor({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-[var(--radius-sm)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-2)] p-1">
+        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
           <TabButton active={tab === 'write'} onClick={() => setTab('write')} icon={Pencil} label="Yaz" />
           <TabButton active={tab === 'preview'} onClick={() => setTab('preview')} icon={Eye} label="Önizle" />
         </div>
@@ -110,7 +111,7 @@ export function MarkdownEditor({
                   aria-label={t.label}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => runAction(t.action)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-muted hover:text-fg hover:bg-white/[0.06] transition-colors"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-white/[0.06] transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </button>
@@ -122,10 +123,10 @@ export function MarkdownEditor({
 
       <div
         className={cn(
-          'rounded-[var(--radius-md)] border bg-[color:var(--color-surface-2)] transition-colors',
+          'rounded-[18px] border bg-[color:var(--color-surface-2)] transition-all',
           error
             ? 'border-[color:var(--color-danger)]/60'
-            : 'border-[color:var(--color-border-strong)] focus-within:border-[color:var(--color-border-bright)] focus-within:ring-2 focus-within:ring-[color:var(--color-brand)]/15',
+            : 'border-white/[0.08] focus-within:border-white/[0.16] focus-within:ring-2 focus-within:ring-[color:var(--color-brand)]/15',
         )}
       >
         {tab === 'write' ? (
@@ -184,8 +185,8 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12.5px] font-medium transition-colors',
-        active ? 'bg-white/[0.08] text-fg' : 'text-fg-muted hover:text-fg',
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors',
+        active ? 'bg-white/[0.09] text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]' : 'text-fg-muted hover:text-fg',
       )}
     >
       <Icon className="h-3.5 w-3.5" />

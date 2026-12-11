@@ -44,6 +44,8 @@ export interface TokenUsage {
   inputTokens: number
   outputTokens: number
   totalTokens: number
+  cachedTokens?: number
+  reasoningTokens?: number
   contextUsed?: number | null
   contextMax?: number | null
 }
@@ -85,20 +87,60 @@ export interface AgentStep {
   durationMs?: number
 }
 
+export type WireModelId = 'deepseek' | 'ember' | 'qwen' | 'yedikule'
+
+export interface AttachmentRef {
+  id: number
+  kind: 'image' | 'document'
+  name: string
+  mime: string | null
+  sizeBytes: number
+  expired: boolean
+  expiresAt?: string | null
+  // Local optimistic preview (data URL) before the server save completes.
+  previewUrl?: string
+}
+
+export interface QuotaLimits {
+  outputTokens: number
+  agentRuns: number
+  images: number
+  documents: number
+}
+
+export interface QuotaStatus {
+  plan: 'free' | 'plus'
+  isPremium: boolean
+  windowHours: number
+  windowStart: string
+  resetsAt: string
+  resetInMs: number
+  used: QuotaLimits
+  limits: QuotaLimits
+  remaining: QuotaLimits
+  percent: QuotaLimits & { overall: number }
+  outputExhausted: boolean
+  agentExhausted: boolean
+  imagesExhausted: boolean
+  documentsExhausted: boolean
+}
+
 export interface ChatMessage {
   id?: number
+  clientKey?: string
   chat_id?: number
   role: 'user' | 'assistant' | 'system'
   content: string
   created_at?: string
   usage?: TokenUsage | null
-  model?: 'yedikule' | 'qwen'
+  model?: WireModelId
   reasoning?: string
   streaming?: boolean
   sources?: AgentSource[]
   artifacts?: AgentArtifact[]
   files?: AgentFile[]
   steps?: AgentStep[]
+  attachments?: AttachmentRef[]
   agentMode?: 'agent' | 'deep_research' | null
   stopReason?: string
   elapsedMs?: number
@@ -133,13 +175,23 @@ export interface ChatStats {
   messageCount: number
   isLocked: boolean
   limit: number
+  quota?: QuotaStatus | null
+}
+
+export interface WireAttachment {
+  kind: 'image' | 'document'
+  name: string
+  mime: string
+  dataUrl?: string
+  text?: string
 }
 
 export interface SendChatPayload {
   chatId: number | 'new' | null
   message: string
-  model: 'yedikule' | 'qwen'
+  model: WireModelId
   mode: 'fast' | 'thinking'
+  attachments?: WireAttachment[]
 }
 
 export interface SendChatResponse {
@@ -152,17 +204,27 @@ export interface SendChatResponse {
   model?: string
 }
 
+export interface GuestQuotaStatus {
+  limit: number
+  used: number
+  remaining: number
+  windowStart: string
+  resetsAt: string
+}
+
 export interface GuestChatResponse {
   response: string
   reasoning?: string
   usage?: TokenUsage | null
+  guestQuota?: GuestQuotaStatus | null
 }
 
 export interface GuestChatPayload {
   message: string
-  model: 'yedikule' | 'qwen'
+  model: WireModelId
   mode: 'fast' | 'thinking'
   history?: { role: 'user' | 'assistant' | 'system'; content: string }[]
+  attachments?: WireAttachment[]
 }
 
 export interface PersonalizationResponse {
@@ -174,10 +236,12 @@ export interface PersonalizationResponse {
 export interface SubscriptionResponse {
   isSubscribed: boolean
   plan: 'free' | 'plus'
+  productId?: string | null
   endDate: string | null
   autoRenew: boolean
   messageCount: number
   limit: number
+  quota?: QuotaStatus | null
 }
 
 export interface VerifyGateResponse {

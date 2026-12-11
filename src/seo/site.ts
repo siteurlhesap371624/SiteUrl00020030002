@@ -5,9 +5,9 @@ export const CONTACT_EMAIL = 'info@marulai.com.tr'
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=ai.marul.com'
 export const HUGGINGFACE_URL = 'https://huggingface.co/MarulAI'
 
-export const BASE_TITLE = "Marul AI · Türkçe yapay zeka asistanı"
+export const BASE_TITLE = 'Marul AI · Yerli Yapay Zeka ve Türk Yapay Zeka Asistanı'
 export const BASE_DESCRIPTION =
-  'Marul AI, Türkçe için geliştirilen yapay zeka asistanıdır. Kendi yerli modelimiz Yedikule 1.4 ile sohbet edin, agent modunda web araştırması yaptırın, dosya üretin. Web ve Android üzerinde ücretsiz kullanılır.'
+  'Marul AI, Karakuş Tech’in yerli Türk yapay zekasıdır: DeepSeek V4.1 Flash ve yerli Yedikule 1.4 ile Türkçe sohbet, görsel ve belge ekleme, agent ile web araştırması. Web ve Android’de ücretsiz başla.'
 
 export const SOCIAL_PROFILES = [
   'https://www.youtube.com/@MarulAI_Resmi',
@@ -67,6 +67,36 @@ export const SEO_ROUTES: SeoRoute[] = [
     breadcrumb: "Türkiye'de yapay zeka modelleri",
   },
   {
+    path: '/yerli-yapay-zeka',
+    file: 'yerli-yapay-zeka.html',
+    title: 'Yerli yapay zeka nedir? Türkiye’nin yerli yapay zeka modelleri · Marul AI',
+    description:
+      'Yerli yapay zeka nedir ve neden önemlidir? Türkiye’de geliştirilen yerli yapay zeka modelleri, Marul AI’ın yerli modeli Yedikule 1.4 ve modellerin karşılaştırması ile kapsamlı rehber.',
+    priority: '0.95',
+    changefreq: 'monthly',
+    breadcrumb: 'Yerli yapay zeka',
+  },
+  {
+    path: '/turk-yapay-zeka',
+    file: 'turk-yapay-zeka.html',
+    title: 'Türk yapay zeka asistanı · Türkçe konuşan yapay zeka Marul AI',
+    description:
+      'Türk yapay zeka asistanı nedir? Türkiye’de geliştirilen Marul AI; Türkçe’yi ana dil düzeyinde anlar, DeepSeek V4.1 Flash ile görsel-belge ekleme ve agent görevleri sunar, yerli Yedikule 1.4’ü içerir.',
+    priority: '0.95',
+    changefreq: 'monthly',
+    breadcrumb: 'Türk yapay zeka asistanı',
+  },
+  {
+    path: '/yapay-zeka-asistani',
+    file: 'yapay-zeka-asistani.html',
+    title: 'Yapay zeka asistanı nedir? Nasıl çalışır, ne işe yarar? · Marul AI',
+    description:
+      'Yapay zeka asistanı, agent modu ve büyük dil modeli (LLM) nedir? Marul AI ile sohbet, web araştırması, görsel ve belge ekleme ile dosya üretiminin adım adım rehberi.',
+    priority: '0.9',
+    changefreq: 'monthly',
+    breadcrumb: 'Yapay zeka asistanı',
+  },
+  {
     path: '/sss',
     file: 'sss.html',
     title: 'Sık sorulan sorular · Marul AI',
@@ -81,7 +111,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     file: 'fiyatlandirma.html',
     title: 'Fiyatlandırma · Ücretsiz ve Plus planları · Marul AI',
     description:
-      'Marul AI ücretsiz planı ile tek seferlik Plus satın alımının karşılaştırması: mesaj limitleri, agent görevleri, web araştırması ve dosya üretimi hakları.',
+      'Marul AI ücretsiz planı ile aylık Plus aboneliğinin karşılaştırması: günlük kullanım hakları, agent görevleri, görsel ve belge ekleme ile web araştırması hakları.',
     priority: '0.8',
     changefreq: 'monthly',
     breadcrumb: 'Fiyatlandırma',

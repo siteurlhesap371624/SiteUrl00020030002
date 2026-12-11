@@ -1,18 +1,31 @@
 import { create } from 'zustand'
 import {
   ApiError,
+  userFacingErrorMessage,
   chatApi,
+  quotaApi,
   streamRequest,
   workspaceApi,
   type AgentArtifact,
   type AgentFile,
   type AgentSource,
   type AgentStep,
+  type AttachmentRef,
   type ChatMessage,
   type ChatSummary,
+  type QuotaStatus,
+  type WireAttachment,
   type WorkspaceListing,
 } from '@/lib/api'
-import { LIMITS, MODELS, STORAGE_KEYS, type ChatMode, type ModelId } from '@/lib/config'
+import { LEGACY_MODEL_ALIASES, MODELS, STORAGE_KEYS, type ChatMode, type ModelId } from '@/lib/config'
+import type { PreparedAttachment } from '@/lib/attachments'
+
+export interface LimitHit {
+  kind: string
+  message: string
+  resetsAt: string | null
+  quota: QuotaStatus | null
+}
 import { safeJsonParse } from '@/lib/utils'
 import { clearGateToken, readGateToken } from '@/lib/guestGate'
 import { useAuthStore } from './auth'
@@ -36,10 +49,12 @@ interface ChatState {
   agentMode: boolean
   streamingId: string | null
   workspace: WorkspaceListing | null
+  quota: QuotaStatus | null
+  limitHit: LimitHit | null
 
   guestChats: GuestChat[]
   guestActiveId: string | null
-  guestQuestionsLeft: number
+  guestQuota: import('@/lib/api').GuestQuotaStatus | null
   guestGateReady: boolean
 
   hydrate: () => void
@@ -49,13 +64,15 @@ interface ChatState {
   setAgentMode: (on: boolean) => void
   stopGeneration: () => void
 
+  fetchQuota: () => Promise<void>
+  clearLimitHit: () => void
   loadWorkspace: (chatId: number | 'new' | null) => Promise<void>
   loadChats: () => Promise<void>
   selectChat: (id: number | 'new') => Promise<void>
   createNew: () => void
   removeChat: (id: number) => Promise<void>
   renameChat: (id: number, title: string) => Promise<void>
-  sendMessage: (text: string) => Promise<{ ok: boolean; error?: string }>
+  sendMessage: (text: string, attachments?: PreparedAttachment[]) => Promise<{ ok: boolean; error?: string }>
 
   selectGuestChat: (id: string) => void
   createGuestChat: () => void
@@ -64,10 +81,9 @@ interface ChatState {
   resetSession: () => void
 }
 
-function persistGuest(chats: GuestChat[], left: number) {
+function persistGuest(chats: GuestChat[]) {
   try {
     localStorage.setItem(STORAGE_KEYS.guestChats, JSON.stringify(chats))
-    localStorage.setItem(STORAGE_KEYS.guestQuotaLeft, String(left))
   } catch {
     return
   }
@@ -86,6 +102,7 @@ const DEFAULT_MODEL: ModelId = MODELS[0].id
 const DEFAULT_MODE: ChatMode = 'fast'
 
 let abortController: AbortController | null = null
+let selectChatSeq = 0
 
 const TOOL_LABELS: Record<string, string> = {
   web_arama: 'İnternette arıyor',
@@ -104,21 +121,21 @@ function toolLabel(name: string): string {
 
 type SetState = (fn: (s: ChatState) => Partial<ChatState>) => void
 
-function createPatcher(set: SetState, get: () => ChatState) {
+function createPatcher(set: SetState, get: () => ChatState, targetClientKey: string) {
   let contentBuffer = ''
   let reasoningBuffer = ''
   let scheduled = false
   const fileBuffers = new Map<string, string>()
 
+  // Patch ONLY the placeholder created for this request. If the user has
+  // switched chats, the target is absent from the visible list and updates
+  // become no-ops instead of corrupting another chat's last bubble.
   const applyToLast = (mutate: (msg: ChatMessage) => ChatMessage) => {
     set((s) => {
+      const idx = s.messages.findIndex((m) => m.clientKey === targetClientKey)
+      if (idx < 0) return { messages: s.messages }
       const messages = s.messages.slice()
-      for (let i = messages.length - 1; i >= 0; i--) {
-        if (messages[i].role === 'assistant') {
-          messages[i] = mutate(messages[i])
-          break
-        }
-      }
+      messages[idx] = mutate(messages[idx])
       return { messages }
     })
   }
@@ -250,25 +267,35 @@ export const useChatStore = create<ChatState>((set, get) => ({
   agentMode: false,
   streamingId: null,
   workspace: null,
+  quota: null,
+  limitHit: null,
 
   guestChats: [],
   guestActiveId: null,
-  guestQuestionsLeft: LIMITS.guestQuestionsPerSession,
+  guestQuota: null,
   guestGateReady: false,
 
   hydrate: () => {
     try {
       const rawModel = localStorage.getItem(STORAGE_KEYS.selectedModel)
-      const storedModel: ModelId = MODELS.some((m) => m.id === rawModel) ? (rawModel as ModelId) : DEFAULT_MODEL
+      const aliasedModel = rawModel ? (LEGACY_MODEL_ALIASES[rawModel] ?? rawModel) : rawModel
+      // Yedikule was the old system-imposed default (persisted on every new
+      // chat), so a stored 'yedikule' pref is migrated to the default model
+      // ONCE; after the migration flag is set, deliberate picks are kept.
+      const alreadyMigrated = localStorage.getItem(STORAGE_KEYS.modelMigration) === '1'
+      if (!alreadyMigrated) localStorage.setItem(STORAGE_KEYS.modelMigration, '1')
+      const storedModel: ModelId =
+        !alreadyMigrated && aliasedModel === 'yedikule'
+          ? DEFAULT_MODEL
+          : MODELS.some((m) => m.id === aliasedModel)
+            ? (aliasedModel as ModelId)
+            : DEFAULT_MODEL
       const storedMode = (localStorage.getItem(STORAGE_KEYS.selectedMode) as ChatMode | null) ?? DEFAULT_MODE
       const guestChats = safeJsonParse<GuestChat[]>(localStorage.getItem(STORAGE_KEYS.guestChats), [])
-      const leftRaw = localStorage.getItem(STORAGE_KEYS.guestQuotaLeft)
-      const left = leftRaw === null ? LIMITS.guestQuestionsPerSession : Math.max(0, Number(leftRaw) || 0)
       set({
         model: storedModel,
         mode: storedMode,
         guestChats,
-        guestQuestionsLeft: left,
         guestGateReady: readGateToken() !== null,
       })
     } catch {
@@ -280,8 +307,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   setModel: (model) => {
     persistModelPrefs(model, get().mode)
-    set({ model, agentMode: model === 'qwen' ? get().agentMode : false })
+    set({ model, agentMode: model === 'deepseek' ? get().agentMode : false })
   },
+
+  fetchQuota: async () => {
+    if (!useAuthStore.getState().token) return
+    try {
+      const quota = await quotaApi.get()
+      set({ quota })
+    } catch {
+      return
+    }
+  },
+
+  clearLimitHit: () => set({ limitHit: null }),
   setMode: (mode) => {
     persistModelPrefs(get().model, mode)
     set({ mode })
@@ -307,6 +346,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     try {
       const chats = await chatApi.list()
       set({ chats })
+      void get().fetchQuota()
     } catch {
       return
     } finally {
@@ -315,6 +355,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   selectChat: async (id) => {
+    const seq = ++selectChatSeq
     if (id === 'new') {
       persistModelPrefs(DEFAULT_MODEL, get().mode)
       set({ activeChatId: 'new', messages: [], workspace: null, model: DEFAULT_MODEL, agentMode: false })
@@ -323,16 +364,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({ activeChatId: id, isLoadingMessages: true, messages: [], workspace: null })
     try {
       const messages = await chatApi.messages(id)
+      if (seq !== selectChatSeq || get().activeChatId !== id) return
       set({ messages })
     } catch {
-      set({ messages: [] })
+      if (seq === selectChatSeq && get().activeChatId === id) set({ messages: [] })
     } finally {
-      set({ isLoadingMessages: false })
+      if (seq === selectChatSeq && get().activeChatId === id) set({ isLoadingMessages: false })
     }
+    if (seq !== selectChatSeq || get().activeChatId !== id) return
     await get().loadWorkspace(id)
   },
 
   createNew: () => {
+    selectChatSeq++
     persistModelPrefs(DEFAULT_MODEL, get().mode)
     set({ activeChatId: 'new', messages: [], workspace: null, model: DEFAULT_MODEL, agentMode: false })
   },
@@ -354,20 +398,30 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }))
   },
 
-  sendMessage: async (text) => {
+  sendMessage: async (text, preparedAttachments = []) => {
     const trimmed = text.trim()
-    if (!trimmed) return { ok: false, error: 'Mesaj boş olamaz' }
+    if (!trimmed && preparedAttachments.length === 0) return { ok: false, error: 'Mesaj boş olamaz' }
     if (get().isSending) return { ok: false, error: 'Önceki mesaj tamamlanmadı' }
 
     const token = useAuthStore.getState().token
     const { model, mode } = get()
     const now = new Date().toISOString()
+    const optimisticAttachments: AttachmentRef[] = preparedAttachments.map((a, i) => ({
+      id: -(i + 1),
+      kind: a.kind,
+      name: a.name,
+      mime: a.mime,
+      sizeBytes: a.sizeBytes,
+      expired: false,
+      previewUrl: a.kind === 'image' ? a.dataUrl : undefined,
+    }))
+    const wireAttachments: WireAttachment[] = preparedAttachments.map((a) =>
+      a.kind === 'image'
+        ? { kind: 'image', name: a.name, mime: a.mime, dataUrl: a.dataUrl }
+        : { kind: 'document', name: a.name, mime: a.mime, text: a.text },
+    )
 
     if (!token) {
-      const left = get().guestQuestionsLeft
-      if (left <= 0) {
-        return { ok: false, error: 'Misafir hakkınız doldu. Hesap oluşturun.' }
-      }
       const gateToken = readGateToken()
       if (!gateToken) {
         set({ guestGateReady: false })
@@ -388,12 +442,30 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }
       const chat = guestChats.find((c) => c.id === activeId)!
       const history = chat.messages.map((m) => ({ role: m.role, content: m.content }))
-      chat.messages.push({ role: 'user', content: trimmed, created_at: now })
+      chat.messages.push({
+        role: 'user',
+        content: trimmed,
+        created_at: now,
+        attachments: optimisticAttachments.length > 0 ? optimisticAttachments : undefined,
+      })
       chat.updated_at = now
       set({ guestChats, messages: [...chat.messages], isSending: true })
 
       try {
-        const res = await chatApi.guest({ message: trimmed, model, mode, history }, gateToken)
+        const res = await chatApi.guest(
+          {
+            message:
+              trimmed ||
+              (preparedAttachments.some((a) => a.kind === 'image')
+                ? 'Bu görseli inceleyip açıklayabilir misin?'
+                : 'Ekli belgeyi inceleyip açıklayabilir misin?'),
+            model,
+            mode,
+            history,
+            ...(wireAttachments.length > 0 ? { attachments: wireAttachments } : {}),
+          },
+          gateToken,
+        )
         chat.messages.push({
           role: 'assistant',
           content: res.response,
@@ -402,9 +474,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
           reasoning: res.reasoning ?? '',
           model,
         })
-        const newLeft = Math.max(0, left - 1)
-        persistGuest(guestChats, newLeft)
-        set({ guestChats: [...guestChats], messages: [...chat.messages], guestQuestionsLeft: newLeft })
+        persistGuest(guestChats)
+        set({
+          guestChats: [...guestChats],
+          messages: [...chat.messages],
+          guestQuota: res.guestQuota ?? get().guestQuota,
+        })
         return { ok: true }
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
@@ -412,6 +487,29 @@ export const useChatStore = create<ChatState>((set, get) => ({
           chat.messages.pop()
           set({ guestChats: [...guestChats], messages: [...chat.messages], guestGateReady: false })
           return { ok: false, error: 'Devam etmek için güvenlik doğrulamasını yeniden tamamlayın.' }
+        }
+        if (
+          err instanceof ApiError &&
+          err.data &&
+          typeof err.data === 'object' &&
+          ((err.data as { code?: string }).code === 'GUEST_ATTACHMENT_QUOTA_REACHED' ||
+            (err.data as { code?: string }).code === 'GUEST_QUOTA_REACHED')
+        ) {
+          chat.messages.pop()
+          persistGuest(guestChats)
+          const payload = err.data as { message?: string; guestQuota?: import('@/lib/api').GuestQuotaStatus | null }
+          set({
+            guestChats: [...guestChats],
+            messages: [...chat.messages],
+            guestQuota: payload.guestQuota ?? get().guestQuota,
+          })
+          return {
+            ok: false,
+            error:
+              typeof payload.message === 'string' && payload.message.length > 0
+                ? payload.message
+                : 'Misafir token hakkınız doldu. Daha fazla hak için ücretsiz hesap oluşturun.',
+          }
         }
         const errorMsg = err instanceof Error ? err.message : 'Yanıt alınamadı'
         chat.messages.push({
@@ -427,11 +525,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }
 
     const activeChatId = get().activeChatId === 'new' || !get().activeChatId ? 'new' : get().activeChatId
-    const useAgent = get().agentMode && model === 'qwen'
-    const optimisticUser: ChatMessage = { role: 'user', content: trimmed, created_at: now }
+    const useAgent = get().agentMode && model === 'deepseek'
+    const streamKey = `stream-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    const optimisticUser: ChatMessage = {
+      role: 'user',
+      content: trimmed,
+      clientKey: streamKey,
+      created_at: now,
+      attachments: optimisticAttachments.length > 0 ? optimisticAttachments : undefined,
+    }
     const placeholder: ChatMessage = {
       role: 'assistant',
       content: '',
+      clientKey: streamKey,
       created_at: new Date().toISOString(),
       model,
       streaming: true,
@@ -443,28 +549,40 @@ export const useChatStore = create<ChatState>((set, get) => ({
       agentMode: useAgent ? 'agent' : null,
     }
 
-    abortController = new AbortController()
+    const controller = new AbortController()
+    abortController = controller
     set((s) => ({
       messages: [...s.messages, optimisticUser, placeholder],
       isSending: true,
-      streamingId: now,
+      streamingId: streamKey,
     }))
 
-    const patch = createPatcher(set, get)
+    const patch = createPatcher(set, get, streamKey)
+    const clearSendingIfCurrent = () =>
+      set((s) => (s.streamingId === streamKey ? { isSending: false, streamingId: null } : {}))
     let resolvedChatId: number | null = typeof activeChatId === 'number' ? activeChatId : null
     let sawTitle: string | null = null
     let failed: string | null = null
+    let quotaPayload: { code?: string; kind?: string; message?: string; resetsAt?: string | null; quota?: QuotaStatus | null } | null = null
     let sawArtifact = false
 
     try {
       await streamRequest(
         useAgent ? '/agent/run' : '/chat/stream',
-        { chatId: activeChatId, message: trimmed, model, mode },
+        {
+          chatId: activeChatId,
+          message: trimmed,
+          model,
+          mode,
+          ...(wireAttachments.length > 0 ? { attachments: wireAttachments } : {}),
+        },
         {
           onEvent: (event, data) => {
             switch (event) {
               case 'start':
                 if (data?.chatId) resolvedChatId = data.chatId
+                if (data?.quotaStatus) set({ quota: data.quotaStatus })
+                else if (data?.quota && typeof data.quota === 'object' && 'limits' in data.quota) set({ quota: data.quota })
                 patch({ agentMode: data?.mode ?? (useAgent ? 'agent' : null) })
                 break
               case 'reasoning':
@@ -524,6 +642,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 break
               case 'done':
                 if (data?.chatId) resolvedChatId = data.chatId
+                if (data?.quota && typeof data.quota === 'object' && 'limits' in data.quota) set({ quota: data.quota })
                 if (data?.newTitle) sawTitle = data.newTitle
                 patch.finish({
                   content: typeof data?.text === 'string' && data.text.length > 0 ? data.text : undefined,
@@ -534,37 +653,62 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 })
                 break
               case 'error':
-                failed = String(data?.error ?? 'Yanıt alınamadı')
+                failed = userFacingErrorMessage(500, { error: String(data?.error ?? '') })
                 break
               default:
                 break
             }
           },
         },
-        abortController.signal,
+        controller.signal,
       )
     } catch (err) {
       const rawMsg = err instanceof Error ? err.message : 'Mesaj gönderilemedi'
-      failed =
-        rawMsg === 'MESSAGE_LIMIT_REACHED'
-          ? `Bu sohbette mesaj limitine ulaştınız (${LIMITS.freeMessagesPerChat} mesaj). Yeni bir sohbet başlatabilir veya Plus aboneliği alarak sınırsız mesaj atabilirsiniz.`
-          : rawMsg
+      if (err instanceof ApiError && err.data && typeof err.data === 'object') {
+        const d = err.data as { code?: string; kind?: string; message?: string; resetsAt?: string | null; quota?: QuotaStatus | null }
+        if (d.code === 'QUOTA_REACHED' || d.code === 'AGENT_QUOTA_REACHED' || d.code === 'ATTACHMENT_QUOTA_REACHED') {
+          quotaPayload = d
+        }
+      }
+      failed = rawMsg
     } finally {
-      abortController = null
+      // A stop→send race must not let this request wipe the next one's
+      // controller (stopGeneration already nulls the global on purpose).
+      if (abortController === controller) abortController = null
     }
 
-    const current = get().messages
-    const last = current[current.length - 1]
+    if (quotaPayload) {
+      // Rejected before streaming: remove the optimistic pair (nothing was
+      // stored server-side) and show the limit dialog instead of a toast.
+      set((s) => ({
+        messages: s.messages.filter((m) => m.clientKey !== streamKey),
+        ...(s.streamingId === streamKey ? { isSending: false, streamingId: null } : {}),
+        quota: quotaPayload?.quota ?? s.quota,
+        limitHit: {
+          kind: quotaPayload.kind || 'output',
+          message:
+            quotaPayload.message || 'Günlük kullanım hakkınız doldu. Hakkınız yenilendiğinde tekrar deneyebilirsiniz.',
+          resetsAt: quotaPayload.resetsAt || quotaPayload.quota?.resetsAt || null,
+          quota: quotaPayload.quota ?? null,
+        },
+      }))
+      return { ok: false }
+    }
 
-    if (failed && last && last.role === 'assistant' && !last.content) {
+    const target = get().messages.find((m) => m.clientKey === streamKey)
+    const stillOnOriginChat = get().activeChatId === activeChatId
+
+    if (failed && target && target.role === 'assistant' && !target.content) {
       patch.finish({ content: `Yanıt alınamadı: ${failed}` })
-      set({ isSending: false, streamingId: null })
+      clearSendingIfCurrent()
       return { ok: false, error: failed }
     }
 
     patch.finish({})
-    set({ isSending: false, streamingId: null })
-    if (resolvedChatId) set({ activeChatId: resolvedChatId })
+    clearSendingIfCurrent()
+    // Never hijack the chat the user has since selected; the persisted
+    // reply will load when they reopen this conversation.
+    if (resolvedChatId && (target || stillOnOriginChat)) set({ activeChatId: resolvedChatId })
     if (sawArtifact && resolvedChatId) await get().loadWorkspace(resolvedChatId)
 
     if (activeChatId === 'new' || sawTitle) {
@@ -583,7 +727,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     return failed ? { ok: false, error: failed } : { ok: true }
   },
 
-  setAgentMode: (on) => set({ agentMode: on && get().model === 'qwen' }),
+  setAgentMode: (on) => set({ agentMode: on && get().model === 'deepseek' }),
 
   stopGeneration: () => {
     if (abortController) {
@@ -609,7 +753,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   removeGuestChat: (id) => {
     const next = get().guestChats.filter((c) => c.id !== id)
-    persistGuest(next, get().guestQuestionsLeft)
+    persistGuest(next)
     set((s) => ({
       guestChats: next,
       guestActiveId: s.guestActiveId === id ? null : s.guestActiveId,
@@ -618,8 +762,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   resetGuestQuota: () => {
-    persistGuest(get().guestChats, LIMITS.guestQuestionsPerSession)
-    set({ guestQuestionsLeft: LIMITS.guestQuestionsPerSession })
+    persistGuest(get().guestChats)
+    set({ guestQuota: null })
   },
 
   resetSession: () =>
@@ -631,5 +775,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       isLoadingChats: false,
       isLoadingMessages: false,
       isSending: false,
+      quota: null,
+      limitHit: null,
+      guestQuota: null,
     }),
 }))

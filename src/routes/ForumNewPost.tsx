@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ImagePlus, Loader2, X } from 'lucide-react'
+import { ArrowLeft, Bug, ImagePlus, Lightbulb, Loader2, Megaphone, MessageSquare, X } from 'lucide-react'
 import { SeoHead } from '@/components/ui/SeoHead'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
@@ -12,6 +12,13 @@ import { ApiError, forumApi, type ForumCategory } from '@/lib/api'
 import { FORUM_CATEGORIES, FORUM_PREVIEW } from '@/lib/config'
 import { PREVIEW_ME } from '@/lib/forumPreview'
 import { cn } from '@/lib/utils'
+
+const CATEGORY_META: Record<ForumCategory, { icon: typeof MessageSquare; desc: string }> = {
+  genel: { icon: MessageSquare, desc: 'Sohbet ve deneyim paylaşımı' },
+  sorun: { icon: Bug, desc: 'Hata bildirimi ve yardım' },
+  oneri: { icon: Lightbulb, desc: 'Özellik önerileri ve fikirler' },
+  duyuru: { icon: Megaphone, desc: 'Topluluk duyuruları' },
+}
 
 const TITLE_MAX = 140
 const BODY_MAX = 12000
@@ -177,10 +184,10 @@ export default function ForumNewPost() {
     <>
       <SeoHead title="Yeni gönderi" path="/forum/yeni" noindex />
       <section className="container-content py-8 md:py-10">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-4xl">
           <Link
             to="/forum"
-            className="inline-flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[13px] text-fg-muted transition-colors hover:border-white/[0.14] hover:text-fg"
           >
             <ArrowLeft className="h-4 w-4" />
             Sosyal akışa dön
@@ -193,25 +200,41 @@ export default function ForumNewPost() {
             Düşüncelerinizi Markdown ile zengin biçimde paylaşın.
           </p>
 
-          <div className="mt-7 flex flex-col gap-5 rounded-[var(--radius-xl)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-5 md:p-7">
+          <div className="mt-7 flex flex-col gap-6 rounded-[24px] border border-white/[0.07] bg-[color:var(--color-surface)] p-5 shadow-[0_20px_60px_-24px_rgba(0,0,0,0.75)] md:p-7">
             <div>
-              <p className="mb-2 text-[13px] font-medium text-fg-muted">Kategori</p>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCategory(c.id)}
-                    className={cn(
-                      'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors',
-                      category === c.id
-                        ? 'border-[color:var(--color-brand)]/40 bg-[color:var(--color-brand)]/12 text-[color:var(--color-brand-hover)]'
-                        : 'border-[color:var(--color-border-strong)] text-fg-muted hover:text-fg hover:border-[color:var(--color-border-bright)]',
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                ))}
+              <p className="mb-2.5 text-[13px] font-medium text-fg-muted">Kategori</p>
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" role="radiogroup" aria-label="Kategori">
+                {categories.map((c) => {
+                  const meta = CATEGORY_META[c.id]
+                  const Icon = meta.icon
+                  const active = category === c.id
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setCategory(c.id)}
+                      className={cn(
+                        'rounded-2xl border p-3.5 text-left transition-all',
+                        active
+                          ? 'border-[color:var(--color-brand)]/45 bg-[color:var(--color-brand)]/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                          : 'border-white/[0.07] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04]',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'inline-flex h-8 w-8 items-center justify-center rounded-full',
+                          active ? 'bg-[color:var(--color-brand)]/18 text-[color:var(--color-brand-hover)]' : 'bg-white/[0.06] text-fg-dim',
+                        )}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className={cn('mt-2 block text-[13.5px] font-semibold', active ? 'text-fg' : 'text-fg-muted')}>{c.label}</span>
+                      <span className="mt-0.5 block text-[11.5px] leading-snug text-fg-dim">{meta.desc}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
@@ -289,7 +312,7 @@ export default function ForumNewPost() {
               </label>
             ) : null}
 
-            <div className="flex justify-end gap-3 border-t border-[color:var(--color-border)] pt-5">
+            <div className="flex justify-end gap-3 pt-1">
               <Link to="/forum">
                 <Button variant="outline" disabled={submitting}>
                   Vazgeç

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Heart, Loader2, Pin, Send } from 'lucide-react'
+import { ArrowLeft, Heart, Link2, Loader2, Pin, Send } from 'lucide-react'
 import { SeoHead } from '@/components/ui/SeoHead'
 import { Button } from '@/components/ui/Button'
 import { Markdown } from '@/components/chat/Markdown'
@@ -16,7 +16,7 @@ import { useUIStore } from '@/lib/store/ui'
 import { ApiError, forumApi, type ForumPostDetail, type ForumReply } from '@/lib/api'
 import { FORUM_PREVIEW, forumImageUrl } from '@/lib/config'
 import { PREVIEW_ME, previewDetail } from '@/lib/forumPreview'
-import { cn } from '@/lib/utils'
+import { cn, copyToClipboard } from '@/lib/utils'
 
 const REPLY_MAX = 4000
 
@@ -48,6 +48,7 @@ export default function ForumPost() {
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const postLikePending = useRef(false)
   const replyLikePending = useRef<Set<number>>(new Set())
+  const loadReqId = useRef(0)
 
   const isAdmin = !!me?.isAdmin
   const canInteract = !!me?.hasProfile && !me?.isBanned
@@ -61,6 +62,7 @@ export default function ForumPost() {
   }, [authHydrated, user, loadMe, setMe])
 
   const load = useCallback(async () => {
+    const reqId = ++loadReqId.current
     if (!Number.isInteger(postId) || postId <= 0) {
       setNotFound(true)
       setLoading(false)
@@ -82,15 +84,17 @@ export default function ForumPost() {
     setLoading(true)
     try {
       const res = await forumApi.post(postId)
+      if (reqId !== loadReqId.current) return
       setPost(res.post)
       setReplies(res.replies)
       setReplyCursor(res.replyCursor)
       setHasMoreReplies(res.hasMoreReplies)
     } catch (e) {
+      if (reqId !== loadReqId.current) return
       if (e instanceof ApiError && e.status === 404) setNotFound(true)
       else toast(e instanceof ApiError ? e.message : 'Gönderi yüklenemedi', { variant: 'error' })
     } finally {
-      setLoading(false)
+      if (reqId === loadReqId.current) setLoading(false)
     }
   }, [postId, toast])
 
@@ -301,16 +305,16 @@ export default function ForumPost() {
         <div className="mx-auto max-w-3xl">
           <Link
             to="/forum"
-            className="inline-flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[13px] text-fg-muted transition-colors hover:border-white/[0.14] hover:text-fg"
           >
             <ArrowLeft className="h-4 w-4" />
             Sosyal akışa dön
           </Link>
 
-          <article className="mt-4 rounded-[var(--radius-xl)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-5 md:p-7">
-            <div className="flex items-start justify-between gap-3">
+          <article className="mt-4 rounded-[24px] border border-white/[0.07] bg-[color:var(--color-surface)] p-5 shadow-[0_20px_60px_-24px_rgba(0,0,0,0.75)] md:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <AuthorLine author={post.author} createdAt={post.createdAt} size={38} />
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {post.isPinned ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/10 px-2 py-0.5 text-[10.5px] font-medium text-[color:var(--color-brand-hover)]">
                     <Pin className="h-3 w-3" />
@@ -351,7 +355,7 @@ export default function ForumPost() {
               <Markdown content={post.body} />
             </div>
 
-            <div className="mt-5 flex items-center gap-1 border-t border-[color:var(--color-border)] pt-3">
+            <div className="mt-6 flex items-center gap-1 pt-1">
               <button
                 type="button"
                 disabled={!canInteract}
@@ -370,14 +374,30 @@ export default function ForumPost() {
               <span className="px-2 text-[13px] text-fg-dim">
                 {post.replyCount} yanıt
               </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await copyToClipboard(window.location.href)
+                  toast(ok ? 'Bağlantı kopyalandı.' : 'Bağlantı kopyalanamadı.', { variant: ok ? 'success' : 'error' })
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-fg-muted transition-colors hover:bg-white/[0.05] hover:text-fg"
+              >
+                <Link2 className="h-4 w-4" />
+                Bağlantıyı kopyala
+              </button>
             </div>
           </article>
 
-          <div className="mt-8">
-            <h2 className="text-[15px] font-semibold text-fg">Yanıtlar</h2>
+          <div className="mt-10">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-fg">
+              Yanıtlar
+              <span className="rounded-full border border-white/[0.09] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium tabular-nums text-fg-muted">
+                {post.replyCount}
+              </span>
+            </h2>
 
             {canInteract ? (
-              <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-4">
+              <div className="mt-3 rounded-[20px] border border-white/[0.08] bg-[color:var(--color-surface)] p-4">
                 <MarkdownEditor
                   value={replyBody}
                   onChange={setReplyBody}
@@ -406,7 +426,7 @@ export default function ForumPost() {
                 replies.map((reply) => (
                   <div
                     key={reply.id}
-                    className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
+                    className="rounded-[20px] border border-white/[0.06] bg-[color:var(--color-surface)] p-4 transition-colors hover:border-white/[0.12] md:p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <AuthorLine author={reply.author} createdAt={reply.createdAt} size={30} />

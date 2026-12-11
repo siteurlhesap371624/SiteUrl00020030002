@@ -23,6 +23,7 @@ import type {
   GuestChatPayload,
   GuestChatResponse,
   PersonalizationResponse,
+  QuotaStatus,
   SendChatPayload,
   SendChatResponse,
   SessionResponse,
@@ -151,6 +152,10 @@ export const subscriptionApi = {
     return api.get<SubscriptionResponse>(`/subscription${q}`)
   },
   cancel: () => api.post<{ success: boolean }>('/subscription/cancel', {}),
+}
+
+export const quotaApi = {
+  get: () => api.get<QuotaStatus>('/quota'),
 }
 
 export const workspaceApi = {

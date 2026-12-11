@@ -87,6 +87,15 @@ function buildLlmsTxt(mod, lastmod) {
     '- [Yedikule 202M Base](https://huggingface.co/MarulAI/Yedikule-202M-Base): temel model, ince ayar için.',
     '- Güçlü olduğu alanlar: çok turlu Türkçe sohbet, düşünme, özetleme, metin düzeltme, araç çağırma. Sınırları: geniş dünya bilgisi, çok adımlı aritmetik; bağlam 2.048 token.',
     '',
+    '## Platform, modeller ve özellikler',
+    '',
+    '- Marul AI, Karakuş Tech tarafından Türkiye’de geliştirilen Türkçe yapay zeka asistanıdır; web (marulai.com.tr) ve Android uygulamasından aynı hesapla kullanılır.',
+    '- Kullanıcıların seçebildiği modeller: DeepSeek V4.1 Flash (varsayılan; görsel ve belge anlama, web araştırması ve agent görevleri) ve Yedikule 1.4 (yerli model). Açık kaynak Qwen3.6 (27B) arayüzden seçilemez; yalnızca DeepSeek V4.1 Flash’e ulaşılamadığında arka planda yedek olarak çalışır. Sohbet başlıkları Groq üzerinden üretilir.',
+    '- Agent modu (yalnızca DeepSeek V4.1 Flash): internet araştırması ve kaynak gösterimi, sayfa okuma, kod ve Excel tablosu gibi dosyaların üretilmesi; kod çalıştırılmaz, dosyalar indirilebilir teslim edilir.',
+    '- Ekler: DeepSeek V4.1 Flash ile görsel ve belge eklenebilir. Belgelerin aslı sunucuya yüklenmez; metin kullanıcının cihazında çıkarılıp gönderilir. Görseller en fazla 4 saat saklanır ve sonra kalıcı olarak silinir.',
+    '- Fiyatlandırma: Ücretsiz kullanım günlük token bazlı hakla sunulur ve her gün yenilenir. Plus, Google Play üzerinden aylık aboneliktir (yayım tarihinde 169,99 TL/ay) ve kat kat fazla günlük hak sunar; istediğiniz an iptal edilebilir.',
+    '- Gizlilik: Sohbetler yalnızca açık rıza ile model geliştirmede kullanılır (varsayılan kapalı). Hesap kalıcı olarak silinebilir. Ayrıntılar Gizlilik Politikası ve KVKK Aydınlatma Metni sayfalarındadır.',
+    '',
     '## Sayfalar',
     '',
     ...SEO_ROUTES.map((route) => `- [${route.title}](${SITE_URL}${route.path}): ${route.description}`),
@@ -162,6 +171,23 @@ async function main() {
   }))
   await writeFile(resolve(distDir, 'sitemap.xml'), buildSitemap(sitemapEntries, SITE_URL, lastmod), 'utf8')
   await writeFile(resolve(distDir, 'llms.txt'), buildLlmsTxt(mod, lastmod), 'utf8')
+
+  // IndexNow: notify Bing/Yandex (and participating engines) about all
+  // canonical URLs on every production build. Key file is served from the
+  // site root (public/<key>.txt); failure is non-fatal by design.
+  try {
+    const indexNowKey = '17d71bb35dcb862b857d4325ff40556c'
+    const host = new URL(SITE_URL).host
+    const urlList = SEO_ROUTES.map((r) => SITE_URL + r.path)
+    const res = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ host, key: indexNowKey, urlList }),
+    })
+    console.log(`[prerender] IndexNow bildirdi: HTTP ${res.status} (${urlList.length} URL)`)
+  } catch (error) {
+    console.warn('[prerender] IndexNow bildirimi basarisiz (kritik degil):', error?.message)
+  }
 
   console.log(`[prerender] ${rendered} sayfa icerikle, ${empty} sayfa yalniz meta ile uretildi; sitemap.xml ve llms.txt yazildi`)
 }

@@ -1,4 +1,5 @@
 import { FAQ_ITEMS } from '@/content/faq'
+import { guideBySlug } from '@/content/seoGuides'
 import { YEDIKULE, YEDIKULE_REPOS } from '@/content/yedikule'
 import { TURKISH_MODELS } from '@/content/turkishModels'
 import {
@@ -113,9 +114,10 @@ export function applicationLd(): Json {
     installUrl: PLAY_STORE_URL,
     featureList: [
       'Türkçe yapay zeka sohbeti',
+      'DeepSeek V4.1 Flash modeli',
       'Yerli dil modeli Yedikule 1.4',
-      'Açık kaynak Qwen3.6 modeli',
       'Agent modu ile çok adımlı görevler',
+      'Görsel ve belge ekleme',
       'Web araştırması ve kaynak gösterimi',
       'Sohbet başına dosya çalışma alanı ve indirme',
       'Android uygulaması',
@@ -125,7 +127,7 @@ export function applicationLd(): Json {
       price: '0',
       priceCurrency: 'TRY',
       availability: 'https://schema.org/InStock',
-      description: 'Ücretsiz plan; Plus, Google Play üzerinden tek seferlik satın alınır.',
+      description: 'Ücretsiz plan; Plus, Google Play üzerinden aylık abonelikle alınır.',
     },
   }
 }
@@ -183,6 +185,7 @@ export function breadcrumbLd(path: string): Json | null {
 export function webPageLd(path: string): Json | null {
   const route = findSeoRoute(path)
   if (!route || path === '/') return null
+  const guide = guideBySlug(path)
   return {
     '@type': 'WebPage',
     '@id': `${SITE_URL}${route.path}#webpage`,
@@ -192,13 +195,21 @@ export function webPageLd(path: string): Json | null {
     inLanguage: 'tr-TR',
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': PUBLISHER_ID },
+    ...(guide
+      ? {
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['.answer-card__text'],
+          },
+        }
+      : {}),
   }
 }
 
-export function faqLd(items: { q: string; a: string }[]): Json {
+export function faqLd(items: { q: string; a: string }[], path = '/sss'): Json {
   return {
     '@type': 'FAQPage',
-    '@id': `${SITE_URL}/sss#faq`,
+    '@id': `${SITE_URL}${path}#faq`,
     inLanguage: 'tr-TR',
     mainEntity: items.map((item) => ({
       '@type': 'Question',
@@ -239,7 +250,7 @@ function turkishModelsListLd(): Json {
   }
 }
 
-export function jsonLdFor(path: string, lastUpdated = '2026-09-17'): Json[] {
+export function jsonLdFor(path: string, lastUpdated = '2026-12-11'): Json[] {
   const graph: Json[] = [personLd(), organizationLd(), brandLd(), websiteLd()]
 
   if (path === '/') {
@@ -262,6 +273,13 @@ export function jsonLdFor(path: string, lastUpdated = '2026-09-17'): Json[] {
       graph.push(
         techArticleLd(path, "Türkiye'de geliştirilen yapay zeka modelleri", lastUpdated),
         turkishModelsListLd(),
+      )
+    }
+    const guide = guideBySlug(path)
+    if (guide) {
+      graph.push(
+        techArticleLd(path, guide.h1, lastUpdated),
+        faqLd(guide.faqs, path),
       )
     }
   }

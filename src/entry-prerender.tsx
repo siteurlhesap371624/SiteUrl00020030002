@@ -15,6 +15,9 @@ import Links from '@/routes/Links'
 import Sss from '@/routes/Sss'
 import Yedikule from '@/routes/Yedikule'
 import TurkishModels from '@/routes/TurkishModels'
+import YerliYapayZeka from '@/routes/YerliYapayZeka'
+import TurkYapayZeka from '@/routes/TurkYapayZeka'
+import YapayZekaAsistani from '@/routes/YapayZekaAsistani'
 import Terms from '@/routes/legal/Terms'
 import Kvkk from '@/routes/legal/Kvkk'
 import Privacy from '@/routes/legal/Privacy'
@@ -29,6 +32,9 @@ const pages: Record<string, () => ReactElement> = {
   '/fiyatlandirma': () => <PricingPage />,
   '/modeller/yedikule': () => <Yedikule />,
   '/turkiye-yapay-zeka-modelleri': () => <TurkishModels />,
+  '/yerli-yapay-zeka': () => <YerliYapayZeka />,
+  '/turk-yapay-zeka': () => <TurkYapayZeka />,
+  '/yapay-zeka-asistani': () => <YapayZekaAsistani />,
   '/sss': () => <Sss />,
   '/hakkimizda': () => <About />,
   '/iletisim': () => <Contact />,

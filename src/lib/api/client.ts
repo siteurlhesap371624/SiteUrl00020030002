@@ -12,6 +12,33 @@ export class ApiError extends Error {
   }
 }
 
+export const MAINTENANCE_MESSAGE =
+  'Sunucumuz şu anda bakımda veya geçici olarak ulaşılamıyor. En kısa zamanda tekrar açılacak; lütfen biraz sonra yeniden deneyin.'
+
+const UNSAFE_ERROR_RE = /[{}<>\[\]]|\b(fetch|error|undefined|null|nan|econn|stack|timeout|abort|socket|dns)\b|https?:\/\/|localhost|127\.0\.0\.1/i
+
+function isSafeUserMessage(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const text = value.trim()
+  if (!text || text.length > 260) return false
+  if (/^[A-Z][A-Z0-9_]{3,}$/.test(text)) return false
+  return !UNSAFE_ERROR_RE.test(text)
+}
+
+// Single choke point: nothing technical or code-like ever reaches the user.
+// Curated Turkish server sentences pass through; everything else is mapped
+// to a friendly message (maintenance wording for network/5xx failures).
+export function userFacingErrorMessage(status: number, payload: unknown): string {
+  const record = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : null
+  if (record?.code === 'TERMS_REQUIRED') {
+    return 'Devam etmek için güncel Kullanım Koşulları’nı onaylamanız gerekiyor.'
+  }
+  if (isSafeUserMessage(record?.message)) return record.message
+  if (isSafeUserMessage(record?.error)) return record.error
+  if (status === 0 || status >= 500) return MAINTENANCE_MESSAGE
+  return errorMessageForStatus(status)
+}
+
 type RequestInitJson = Omit<RequestInit, 'body' | 'headers'> & {
   body?: unknown
   headers?: Record<string, string>
@@ -55,6 +82,16 @@ export function notifyTermsRequired(status: number, payload: unknown) {
   if ((payload as { code?: unknown }).code === 'TERMS_REQUIRED') termsRequiredHandler?.()
 }
 
+let unauthorizedHandler: (() => void) | null = null
+
+export function onUnauthorized(handler: () => void) {
+  unauthorizedHandler = handler
+}
+
+export function notifyUnauthorized(status: number) {
+  if (status === 401) unauthorizedHandler?.()
+}
+
 export async function request<T = unknown>(
   path: string,
   init: RequestInitJson = {},
@@ -86,11 +123,7 @@ export async function request<T = unknown>(
       credentials: 'omit',
     })
   } catch (err) {
-    throw new ApiError(
-      'Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edin.',
-      0,
-      err,
-    )
+    throw new ApiError(MAINTENANCE_MESSAGE, 0, null)
   }
 
   const contentType = res.headers.get('content-type') ?? ''
@@ -100,13 +133,10 @@ export async function request<T = unknown>(
   if (!res.ok) {
     if (res.status === 401 && auth) {
       clearAuthLocal()
+      notifyUnauthorized(res.status)
     }
     notifyTermsRequired(res.status, payload)
-    const message =
-      (payload && typeof payload === 'object' && 'error' in payload && typeof (payload as { error: unknown }).error === 'string'
-        ? (payload as { error: string }).error
-        : null) ?? errorMessageForStatus(res.status)
-    throw new ApiError(message, res.status, payload)
+    throw new ApiError(userFacingErrorMessage(res.status, payload), res.status, payload)
   }
 
   return payload as T
@@ -128,7 +158,7 @@ function errorMessageForStatus(status: number): string {
     case 502:
     case 503:
     case 504:
-      return 'Sunucu şu anda yanıt vermiyor.'
+      return MAINTENANCE_MESSAGE
     default:
       return 'Bir hata oluştu.'
   }

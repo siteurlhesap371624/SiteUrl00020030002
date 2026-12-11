@@ -1,32 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Brain,
   Check,
-  ChevronRight,
+  ChevronDown,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   FileType,
   FolderOpen,
   Globe,
-  ListChecks,
   Loader2,
   Trash2,
   TriangleAlert,
 } from 'lucide-react'
-import { cn, formatBytes } from '@/lib/utils'
+import { cn, estimateTokenCount, formatBytes, formatTokenCount } from '@/lib/utils'
 import { workspaceApi } from '@/lib/api'
 import { RawFileView } from './Markdown'
-import type { AgentArtifact, AgentFile, AgentSource, AgentStep, WorkspaceListing } from '@/lib/api'
+import type { AgentArtifact, AgentFile, AgentSource, AgentStep, TokenUsage, WorkspaceListing } from '@/lib/api'
 
-function lastLine(text: string, max: number): string {
-  const flat = text.replace(/\s+/g, ' ').trim()
-  if (flat.length <= max) return flat
-  return `…${flat.slice(flat.length - max)}`
-}
-
-export function ThinkingPanel({ text, streaming }: { text: string; streaming: boolean }) {
+// Reasoning is a plain text row on the black background — no bubble, no
+// card. The row itself expands the reasoning text in place. Token counts
+// only (exact when the provider reports reasoningTokens, estimated live).
+export function ThinkingPanel({
+  text,
+  streaming,
+  usage,
+}: {
+  text: string
+  streaming: boolean
+  usage?: TokenUsage | null
+}) {
   const [open, setOpen] = useState(false)
   const bodyRef = useRef<HTMLDivElement | null>(null)
   const trimmed = text.trim()
@@ -39,45 +41,31 @@ export function ThinkingPanel({ text, streaming }: { text: string; streaming: bo
 
   if (!trimmed) return null
 
-  const preview = streaming && !open ? lastLine(trimmed, 110) : ''
+  const exactReasoningTokens = usage?.reasoningTokens && usage.reasoningTokens > 0 ? usage.reasoningTokens : null
+  const tokenCount = exactReasoningTokens ?? estimateTokenCount(trimmed)
+  const tokenLabel = tokenCount > 0 ? `${exactReasoningTokens ? '' : '~'}${formatTokenCount(tokenCount)} token` : ''
 
   return (
-    <div
-      className={cn(
-        'mb-3 overflow-hidden rounded-lg border bg-[color:var(--color-surface)] transition-colors',
-        streaming ? 'border-[color:var(--color-brand)]/25' : 'border-[color:var(--color-border)]',
-      )}
-    >
+    <div className="mb-2">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px] text-fg-muted transition-colors hover:bg-white/[0.03]"
         aria-expanded={open}
+        aria-label={streaming ? 'Düşünme devam ediyor, ayrıntıyı göster' : 'Düşünme adımlarını göster'}
+        className="flex w-full items-center gap-2 py-1 text-left text-[12.5px] transition-opacity hover:opacity-100"
       >
-        {streaming ? (
-          <span className="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center">
-            <Brain className="h-3.5 w-3.5 text-[color:var(--color-brand-hover)] animate-pulse-dot" />
-          </span>
-        ) : (
-          <Brain className="h-3.5 w-3.5 shrink-0" />
-        )}
-        <span className={cn('font-medium', streaming && 'shimmer-text')}>
-          {streaming ? 'Marul düşünüyor' : 'Düşünme adımları'}
+        <span className={cn('font-medium', streaming ? 'shimmer-text' : 'text-fg-dim')}>
+          {streaming ? 'Düşünüyor' : 'Düşünme adımları'}
         </span>
-        <span className="ml-auto flex items-center gap-1.5 text-[11px] text-fg-dim">
-          {!streaming ? `${trimmed.length.toLocaleString('tr-TR')} karakter` : null}
-          <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-90')} />
-        </span>
+        {tokenLabel ? <span className="text-[11px] tabular-nums text-fg-dim">{tokenLabel}</span> : null}
+        <ChevronDown
+          className={cn('ml-auto h-3.5 w-3.5 shrink-0 text-fg-dim transition-transform duration-200', open && 'rotate-180')}
+        />
       </button>
-      {preview ? (
-        <p className="border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11.5px] leading-relaxed text-fg-dim truncate">
-          {preview}
-        </p>
-      ) : null}
       {open ? (
         <div
           ref={bodyRef}
-          className="max-h-64 overflow-y-auto border-t border-[color:var(--color-border)] px-3 py-2.5 text-[12.5px] leading-relaxed text-fg-muted whitespace-pre-wrap"
+          className="mt-1 max-h-64 overflow-y-auto rounded-xl bg-white/[0.025] px-3.5 py-3 text-[12.5px] leading-relaxed text-fg-muted whitespace-pre-wrap"
         >
           {trimmed}
         </div>
@@ -146,33 +134,28 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
       : `${list.length} adımda tamamlandı`
 
   return (
-    <div
-      className={cn(
-        'mb-3 overflow-hidden rounded-lg border bg-[color:var(--color-surface)] transition-colors',
-        active ? 'border-[color:var(--color-brand)]/25' : 'border-[color:var(--color-border)]',
-      )}
-    >
+    <div className="mb-2">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors hover:bg-white/[0.03]"
+        className="flex w-full items-center gap-2 py-1 text-left text-[12px] transition-opacity hover:opacity-100"
       >
         {active ? (
           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[color:var(--color-brand-hover)]" />
-        ) : (
-          <ListChecks className="h-3.5 w-3.5 shrink-0 text-fg-dim" />
-        )}
-        <span className={cn('truncate font-medium', active ? 'text-fg-muted shimmer-text' : 'text-fg-muted')}>
-          {summaryLabel}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px] text-fg-dim">
-          {list.length > 0 ? <span className="font-mono tabular-nums">{doneCount}/{list.length}</span> : null}
-          <ChevronRight className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-90')} />
+        ) : null}
+        <span className={cn('truncate font-medium', active ? 'shimmer-text' : 'text-fg-dim')}>{summaryLabel}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px] tabular-nums text-fg-dim">
+          {list.length > 0 ? (
+            <span>
+              {doneCount}/{list.length}
+            </span>
+          ) : null}
+          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')} />
         </span>
       </button>
       {!open ? null : (
-      <ol className="border-t border-[color:var(--color-border)] py-1">
+      <ol className="mt-1 space-y-0.5 pl-0.5">
         {list.map((step, index) => {
           const Icon = STEP_ICONS[step.name] ?? Globe
           const isRunning = step.status === 'running'
@@ -182,13 +165,7 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
           const result = isRunning ? '' : stepResult(step)
 
           return (
-            <li
-              key={step.id}
-              className={cn(
-                'flex gap-2.5 px-3 py-1.5 transition-colors',
-                isRunning && 'bg-[color:var(--color-brand)]/[0.07]',
-              )}
-            >
+            <li key={step.id} className="flex gap-2.5 py-1">
               <span className="flex w-4 shrink-0 flex-col items-center">
                 <span className="mt-[3px] flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                   {isRunning ? (
@@ -199,14 +176,14 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
                     <Check className="h-3.5 w-3.5 text-[color:var(--color-brand-hover)]" />
                   )}
                 </span>
-                {!isLast ? <span className="mt-1 w-px flex-1 bg-[color:var(--color-border)]" /> : null}
+                {!isLast ? <span className="mt-1 w-px flex-1 bg-white/[0.07]" /> : null}
               </span>
               <span className="min-w-0 flex-1 pb-0.5 text-[12.5px]">
                 <span className="flex items-center gap-1.5">
                   <Icon className="h-3 w-3 shrink-0 text-fg-dim" />
                   <span className={cn('truncate font-medium', isRunning ? 'text-fg' : 'text-fg-muted')}>{label}</span>
                   {step.durationMs ? (
-                    <span className="ml-auto shrink-0 font-mono text-[10.5px] text-fg-dim tabular-nums">
+                    <span className="ml-auto shrink-0 text-[10.5px] tabular-nums text-fg-dim">
                       {(step.durationMs / 1000).toFixed(1)}s
                     </span>
                   ) : null}
@@ -226,7 +203,7 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
           )
         })}
         {showPending ? (
-          <li className="flex gap-2.5 bg-[color:var(--color-brand)]/[0.07] px-3 py-1.5">
+          <li className="flex gap-2.5 py-1">
             <span className="flex w-4 shrink-0 justify-center">
               <Loader2 className="mt-[3px] h-3.5 w-3.5 animate-spin text-[color:var(--color-brand-hover)]" />
             </span>
@@ -243,44 +220,39 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
   )
 }
 
+// Sources live in the message footer: one compact text line under the
+// answer, expanding in place. No separate section, card or pill row.
 export function SourceList({ sources }: { sources: AgentSource[] }) {
   const [expanded, setExpanded] = useState(false)
   if (!sources || sources.length === 0) return null
-  const visible = expanded ? sources : sources.slice(0, 4)
+  const visible = expanded ? sources : sources.slice(0, 3)
 
   return (
-    <div className="mt-3 border-t border-[color:var(--color-border)] pt-3">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-dim">
-        Kaynaklar · {sources.length}
-      </p>
-      <ul className="flex flex-wrap gap-1.5">
-        {visible.map((source) => (
-          <li key={source.url}>
-            <a
-              href={source.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              title={source.title}
-              className="inline-flex max-w-[15rem] items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] text-fg-muted transition-colors hover:border-[color:var(--color-border-bright)] hover:text-fg"
-            >
-              <span className="font-mono text-[10px] text-fg-dim">{source.index}</span>
-              <span className="truncate">{source.domain || source.title}</span>
-              <ExternalLink className="h-2.5 w-2.5 shrink-0 text-fg-dim" />
-            </a>
-          </li>
-        ))}
-        {!expanded && sources.length > 4 ? (
-          <li>
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              className="rounded-full border border-[color:var(--color-border)] px-2.5 py-1 text-[11.5px] text-fg-dim hover:text-fg"
-            >
-              +{sources.length - 4} daha
-            </button>
-          </li>
-        ) : null}
-      </ul>
+    <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[11.5px] leading-snug text-fg-dim">
+      <span className="font-medium text-fg-muted">Kaynaklar</span>
+      {visible.map((source) => (
+        <a
+          key={`${source.index}-${source.url}`}
+          href={source.url}
+          target="_blank"
+          rel="noreferrer noopener"
+          title={source.title}
+          className="inline-flex max-w-[11rem] items-baseline gap-1 text-fg-dim transition-colors hover:text-fg"
+        >
+          <span className="shrink-0 tabular-nums">{source.index}</span>
+          <span className="truncate">{source.domain || source.title}</span>
+        </a>
+      ))}
+      {sources.length > 3 ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="text-fg-dim transition-colors hover:text-fg"
+        >
+          {expanded ? 'Daha az' : `+${sources.length - 3} daha`}
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -318,22 +290,23 @@ export function ArtifactList({ artifacts, chatId }: { artifacts: AgentArtifact[]
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-dim">
-          Üretilen dosyalar · {artifacts.length} · {formatBytes(totalBytes)}
+    <div className="mt-3">
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <p className="text-[12px] text-fg-dim">
+          <span className="font-medium text-fg-muted">Üretilen dosyalar</span>
+          <span className="tabular-nums"> · {artifacts.length} · {formatBytes(totalBytes)}</span>
         </p>
         <button
           type="button"
           disabled={busy !== null}
           onClick={() => void run('zip', () => workspaceApi.downloadZip(chatId))}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/10 px-2.5 py-1 text-[11.5px] font-medium text-[color:var(--color-brand-hover)] transition-colors hover:bg-[color:var(--color-brand)]/15 disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-[color:var(--color-brand-hover)] transition-opacity hover:opacity-80 disabled:opacity-60"
         >
           {busy === 'zip' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
           {busy === 'zip' ? 'Hazırlanıyor' : 'ZIP indir'}
         </button>
       </div>
-      <ul className="space-y-1">
+      <ul className="space-y-0.5">
         {artifacts.map((artifact) => {
           const kind = artifact.kind ?? artifactKind(artifact.path)
           const Icon = ARTIFACT_ICONS[kind] ?? FileType
@@ -343,11 +316,11 @@ export function ArtifactList({ artifacts, chatId }: { artifacts: AgentArtifact[]
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void run(artifact.path, () => workspaceApi.downloadFile(chatId, artifact.path))}
-                className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[12.5px] text-fg-muted transition-colors hover:bg-white/[0.04] hover:text-fg disabled:opacity-60"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[12.5px] text-fg-muted transition-colors hover:bg-white/[0.03] hover:text-fg disabled:opacity-60"
               >
                 <Icon className="h-3.5 w-3.5 shrink-0 text-fg-dim" />
-                <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{artifact.path}</span>
-                <span className="shrink-0 text-[11px] text-fg-dim tabular-nums">{formatBytes(artifact.size)}</span>
+                <span className="min-w-0 flex-1 truncate text-[12px]" title={artifact.path}>{artifact.path}</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-fg-dim">{formatBytes(artifact.size)}</span>
                 {busy === artifact.path ? (
                   <Loader2 className="h-3 w-3 shrink-0 animate-spin text-fg-dim" />
                 ) : (
@@ -393,47 +366,48 @@ export function WorkspacePanel({ listing, chatId, onRefresh }: WorkspacePanelPro
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-3 pt-3 md:px-6">
-      <div className="overflow-hidden rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
-        <div className="flex items-center gap-2 px-3 py-1.5">
+    <div className="mx-auto w-full max-w-3xl px-3 pt-2 md:px-6">
+      <div>
+        <div className="flex items-center gap-2 py-1">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="flex min-w-0 flex-1 items-center gap-2 text-left text-[12px] text-fg-muted transition-colors hover:text-fg"
+            className="flex min-w-0 flex-1 items-center gap-2 text-left text-[12px] text-fg-muted transition-opacity hover:opacity-100"
           >
             <FolderOpen className="h-3.5 w-3.5 shrink-0 text-fg-dim" />
-            <span className="truncate font-medium">Çalışma klasörü · {listing.count} dosya</span>
-            <span className="shrink-0 font-mono text-[11px] text-fg-dim tabular-nums">
-              {formatBytes(listing.bytes)}
+            <span className="truncate font-medium">Çalışma klasörü</span>
+            <span className="shrink-0 tabular-nums text-fg-dim">
+              {listing.count} dosya · {formatBytes(listing.bytes)}
             </span>
-            <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-90')} />
+            <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-fg-dim transition-transform duration-200', open && 'rotate-180')} />
           </button>
           <button
             type="button"
             disabled={busy !== null}
             onClick={() => void run('zip', () => workspaceApi.downloadZip(chatId))}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/10 px-2.5 py-1 text-[11.5px] font-medium text-[color:var(--color-brand-hover)] transition-colors hover:bg-[color:var(--color-brand)]/15 disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-[color:var(--color-brand-hover)] transition-opacity hover:opacity-80 disabled:opacity-60"
           >
             {busy === 'zip' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
             ZIP indir
           </button>
         </div>
         {open ? (
-          <div className="border-t border-[color:var(--color-border)]">
-            <ul className="max-h-56 overflow-y-auto py-1">
+          <div>
+            <ul className="max-h-56 space-y-0.5 overflow-y-auto py-1">
               {listing.files.map((file) => (
-                <li key={file.path} className="flex items-center gap-2 px-3 py-1">
+                <li key={file.path} className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.03]">
                   <FileType className="h-3.5 w-3.5 shrink-0 text-fg-dim" />
                   <button
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void run(file.path, () => workspaceApi.downloadFile(chatId, file.path))}
-                    className="min-w-0 flex-1 truncate text-left font-mono text-[11.5px] text-fg-muted transition-colors hover:text-fg disabled:opacity-60"
+                    className="min-w-0 flex-1 truncate text-left text-[12px] text-fg-muted transition-colors hover:text-fg disabled:opacity-60"
+                    title={file.path}
                   >
                     {file.path}
                   </button>
-                  <span className="shrink-0 text-[11px] text-fg-dim tabular-nums">{formatBytes(file.size)}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-fg-dim">{formatBytes(file.size)}</span>
                   <button
                     type="button"
                     disabled={busy !== null}
@@ -452,16 +426,12 @@ export function WorkspacePanel({ listing, chatId, onRefresh }: WorkspacePanelPro
                 </li>
               ))}
             </ul>
-            <p className="border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11px] text-fg-dim">
+            <p className="px-2 py-1 text-[11px] text-fg-dim">
               Bu klasör sohbete özeldir, kotanın %{usedPercent} kadarı dolu.
             </p>
           </div>
         ) : null}
-        {error ? (
-          <p className="border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11px] text-[color:var(--color-danger)]">
-            {error}
-          </p>
-        ) : null}
+        {error ? <p className="px-2 py-1 text-[11px] text-[color:var(--color-danger)]">{error}</p> : null}
       </div>
     </div>
   )
@@ -520,23 +490,25 @@ function FileCard({ file, chatId }: { file: AgentFile; chatId: number | null }) 
   const failed = file.status === 'error'
   const lines = lineCount(file.content)
 
+  const statusText = writing
+    ? `${file.mode === 'append' ? 'Ekleniyor' : 'Yazılıyor'} · ${lines} satır`
+    : failed
+      ? 'Yazılamadı'
+      : `Hazır · ${lines} satır · ${formatBytes(file.size ?? file.content.length)}`
+
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border transition-colors',
-        writing
-          ? 'border-[color:var(--color-brand)]/30 bg-[color:var(--color-brand)]/[0.04]'
-          : failed
-            ? 'border-[color:var(--color-danger)]/30 bg-[color:var(--color-surface)]'
-            : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]',
+        'overflow-hidden rounded-xl transition-colors',
+        writing ? 'bg-[color:var(--color-brand)]/[0.05]' : failed ? 'bg-[color:var(--color-danger)]/[0.05]' : 'bg-white/[0.025]',
       )}
     >
-      <div className="flex items-center gap-2 px-3 py-1.5">
+      <div className="flex items-center gap-2 px-3.5 py-2.5">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
           {writing ? (
             <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[color:var(--color-brand-hover)]" />
@@ -545,17 +517,17 @@ function FileCard({ file, chatId }: { file: AgentFile; chatId: number | null }) 
           ) : (
             <Check className="h-3.5 w-3.5 shrink-0 text-[color:var(--color-brand-hover)]" />
           )}
-          <span className={cn('truncate font-mono text-[12px]', writing ? 'text-fg' : 'text-fg-muted')}>
-            {file.path}
+          <span className="min-w-0 flex-1">
+            <span className={cn('block truncate text-[12.5px] font-medium', writing ? 'text-fg' : 'text-fg-muted')} title={file.path}>
+              {file.path}
+            </span>
+            <span className={cn('mt-0.5 block truncate text-[11px] tabular-nums text-fg-dim', writing && 'shimmer-text')}>
+              {statusText}
+            </span>
           </span>
-          <span className={cn('shrink-0 text-[11px] text-fg-dim', writing && 'shimmer-text')}>
-            {writing
-              ? file.mode === 'append' ? 'ekleniyor' : 'yazılıyor'
-              : failed
-                ? 'yazılamadı'
-                : `${lines} satır`}
-          </span>
-          <ChevronRight className={cn('ml-auto h-3.5 w-3.5 shrink-0 text-fg-dim transition-transform', open && 'rotate-90')} />
+          <ChevronDown
+            className={cn('h-3.5 w-3.5 shrink-0 text-fg-dim transition-transform duration-200', open && 'rotate-180')}
+          />
         </button>
         {!writing && !failed && chatId ? (
           <button
@@ -567,22 +539,18 @@ function FileCard({ file, chatId }: { file: AgentFile; chatId: number | null }) 
             }}
             aria-label={`${file.path} dosyasını indir`}
             title="İndir"
-            className="shrink-0 rounded p-1 text-fg-dim transition-colors hover:text-fg disabled:opacity-60"
+            className="shrink-0 rounded-md p-1.5 text-fg-dim transition-colors hover:text-fg disabled:opacity-60"
           >
-            <Download className="h-3 w-3" />
+            <Download className="h-3.5 w-3.5" />
           </button>
         ) : null}
       </div>
       {open ? (
-        <div className="border-t border-[color:var(--color-border)]">
+        <div className="bg-black/25">
           <RawFileView code={file.content} language={languageOf(file.path)} />
         </div>
       ) : null}
-      {failed && file.error ? (
-        <p className="border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11px] text-[color:var(--color-danger)]">
-          {file.error}
-        </p>
-      ) : null}
+      {failed && file.error ? <p className="px-3.5 pb-2.5 text-[11px] text-[color:var(--color-danger)]">{file.error}</p> : null}
     </div>
   )
 }
@@ -590,7 +558,7 @@ function FileCard({ file, chatId }: { file: AgentFile; chatId: number | null }) 
 export function FileStream({ files, chatId }: { files: AgentFile[]; chatId: number | null }) {
   if (!files || files.length === 0) return null
   return (
-    <div className="mb-3 space-y-1.5">
+    <div className="mb-2 space-y-2">
       {files.map((file) => (
         <FileCard key={file.id} file={file} chatId={chatId} />
       ))}
