@@ -161,7 +161,7 @@ export default function Chat() {
       </div>
 
       <main className="flex h-full min-w-0 flex-1 flex-col">
-        <header className="relative flex items-center gap-3 bg-[color:var(--color-bg)]/85 backdrop-blur-xl px-3 py-2.5 md:px-5">
+        <header className="relative z-30 flex items-center gap-3 bg-[color:var(--color-bg)]/85 backdrop-blur-xl px-3 py-2.5 md:px-5">
           <div className="flex flex-1 items-center gap-2 min-w-0">
             <button
               type="button"
