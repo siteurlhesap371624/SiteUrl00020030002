@@ -17,7 +17,7 @@ import {
   type WireAttachment,
   type WorkspaceListing,
 } from '@/lib/api'
-import { LEGACY_MODEL_ALIASES, MODELS, STORAGE_KEYS, type ChatMode, type ModelId } from '@/lib/config'
+import { MODELS, STORAGE_KEYS, type ChatMode, type ModelId } from '@/lib/config'
 import type { PreparedAttachment } from '@/lib/attachments'
 
 export interface LimitHit {
@@ -45,6 +45,7 @@ interface ChatState {
   isLoadingMessages: boolean
   isSending: boolean
   model: ModelId
+  modelByChat: Record<string, ModelId>
   mode: ChatMode
   agentMode: boolean
   streamingId: string | null
@@ -266,6 +267,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   isLoadingMessages: false,
   isSending: false,
   model: DEFAULT_MODEL,
+  modelByChat: {},
   mode: DEFAULT_MODE,
   agentMode: false,
   streamingId: null,
@@ -280,23 +282,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   hydrate: () => {
     try {
-      const rawModel = localStorage.getItem(STORAGE_KEYS.selectedModel)
-      const aliasedModel = rawModel ? (LEGACY_MODEL_ALIASES[rawModel] ?? rawModel) : rawModel
-      // Yedikule was the old system-imposed default (persisted on every new
-      // chat), so a stored 'yedikule' pref is migrated to the default model
-      // ONCE; after the migration flag is set, deliberate picks are kept.
-      const alreadyMigrated = localStorage.getItem(STORAGE_KEYS.modelMigration) === '1'
-      if (!alreadyMigrated) localStorage.setItem(STORAGE_KEYS.modelMigration, '1')
-      const storedModel: ModelId =
-        !alreadyMigrated && aliasedModel === 'yedikule'
-          ? DEFAULT_MODEL
-          : MODELS.some((m) => m.id === aliasedModel)
-            ? (aliasedModel as ModelId)
-            : DEFAULT_MODEL
+      // Cold start always opens on the default model. The last pick is only
+      // remembered per-chat while the app stays open (modelByChat, in-memory).
       const storedMode = (localStorage.getItem(STORAGE_KEYS.selectedMode) as ChatMode | null) ?? DEFAULT_MODE
       const guestChats = safeJsonParse<GuestChat[]>(localStorage.getItem(STORAGE_KEYS.guestChats), [])
       set({
-        model: storedModel,
+        model: DEFAULT_MODEL,
         mode: storedMode,
         guestChats,
         guestGateReady: readGateToken() !== null,
@@ -310,7 +301,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   setModel: (model) => {
     persistModelPrefs(model, get().mode)
-    set({ model, agentMode: model === 'deepseek' ? get().agentMode : false })
+    const key = get().activeChatId === null ? 'new' : String(get().activeChatId)
+    set({
+      model,
+      agentMode: model === 'deepseek' ? get().agentMode : false,
+      modelByChat: { ...get().modelByChat, [key]: model },
+    })
   },
 
   fetchQuota: async () => {
@@ -360,8 +356,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   selectChat: async (id) => {
     const seq = ++selectChatSeq
     if (id === 'new') {
-      persistModelPrefs(DEFAULT_MODEL, get().mode)
-      set({ activeChatId: 'new', messages: [], workspace: null, model: DEFAULT_MODEL, agentMode: false })
+      // A new chat inherits the model picked in this session (no forced reset).
+      set({ activeChatId: 'new', messages: [], workspace: null, agentMode: false })
       return
     }
     set({ activeChatId: id, isLoadingMessages: true, messages: [], workspace: null })
@@ -369,6 +365,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const messages = await chatApi.messages(id)
       if (seq !== selectChatSeq || get().activeChatId !== id) return
       set({ messages })
+      // Restore this chat's remembered model (session memory first, then the
+      // model recorded on its messages); other chats keep their own pick.
+      let remembered = get().modelByChat[String(id)]
+      if (!remembered) {
+        for (let i = messages.length - 1; i >= 0; i--) {
+          const mm = messages[i].model
+          if (mm) {
+            remembered = mm === 'yedikule' ? 'yedikule' : 'deepseek'
+            break
+          }
+        }
+      }
+      if (remembered && remembered !== get().model) get().setModel(remembered)
     } catch {
       if (seq === selectChatSeq && get().activeChatId === id) set({ messages: [] })
     } finally {
@@ -380,8 +389,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   createNew: () => {
     selectChatSeq++
-    persistModelPrefs(DEFAULT_MODEL, get().mode)
-    set({ activeChatId: 'new', messages: [], workspace: null, model: DEFAULT_MODEL, agentMode: false })
+    // Keep the in-session model selection for the new chat (cold-start reset
+    // to the default happens only on a fresh app load, in hydrate()).
+    set({ activeChatId: 'new', messages: [], workspace: null, agentMode: false })
   },
 
   removeChat: async (id) => {
@@ -726,7 +736,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
     clearSendingIfCurrent()
     // Never hijack the chat the user has since selected; the persisted
     // reply will load when they reopen this conversation.
-    if (resolvedChatId && (target || stillOnOriginChat)) set({ activeChatId: resolvedChatId })
+    if (resolvedChatId && (target || stillOnOriginChat)) {
+      set((s) => ({
+        activeChatId: resolvedChatId,
+        modelByChat: { ...s.modelByChat, [String(resolvedChatId)]: s.model },
+      }))
+    }
     if (sawArtifact && resolvedChatId) await get().loadWorkspace(resolvedChatId)
 
     if (activeChatId === 'new' || sawTitle) {
@@ -799,5 +814,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       quota: null,
       limitHit: null,
       guestQuota: null,
+      model: DEFAULT_MODEL,
+      modelByChat: {},
     }),
 }))
