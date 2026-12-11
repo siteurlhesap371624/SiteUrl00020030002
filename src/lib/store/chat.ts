@@ -72,7 +72,10 @@ interface ChatState {
   createNew: () => void
   removeChat: (id: number) => Promise<void>
   renameChat: (id: number, title: string) => Promise<void>
-  sendMessage: (text: string, attachments?: PreparedAttachment[]) => Promise<{ ok: boolean; error?: string }>
+  sendMessage: (
+    text: string,
+    attachments?: PreparedAttachment[],
+  ) => Promise<{ ok: boolean; error?: string; keptPartial?: boolean }>
 
   selectGuestChat: (id: string) => void
   createGuestChat: () => void
@@ -518,7 +521,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           created_at: new Date().toISOString(),
         })
         set({ guestChats: [...guestChats], messages: [...chat.messages] })
-        return { ok: false, error: errorMsg }
+        // The exchange (user message + error bubble) is already recorded in
+        // guest history; restoring the draft would duplicate the question.
+        return { ok: false, error: errorMsg, keptPartial: true }
       } finally {
         set({ isSending: false })
       }
@@ -567,6 +572,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     let failed: string | null = null
     let quotaPayload: { code?: string; kind?: string; message?: string; resetsAt?: string | null; quota?: QuotaStatus | null } | null = null
     let sawArtifact = false
+    let terminated = false
 
     try {
       await streamRequest(
@@ -643,6 +649,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
               case 'notice':
                 break
               case 'done':
+                terminated = true
                 if (data?.chatId) resolvedChatId = data.chatId
                 if (data?.quota && typeof data.quota === 'object' && 'limits' in data.quota) set({ quota: data.quota })
                 if (data?.newTitle) sawTitle = data.newTitle
@@ -655,6 +662,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                 })
                 break
               case 'error':
+                terminated = true
                 failed = userFacingErrorMessage(500, { error: String(data?.error ?? '') })
                 break
               default:
@@ -677,6 +685,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
       // A stop→send race must not let this request wipe the next one's
       // controller (stopGeneration already nulls the global on purpose).
       if (abortController === controller) abortController = null
+    }
+
+    // A stream that ends without a terminal done/error event (connection
+    // dropped, server restarted mid-answer) resolves streamRequest normally;
+    // without this check it would be reported as a successful empty/partial
+    // reply. An intentional stop (aborted signal) is not an error.
+    if (!terminated && !quotaPayload && !failed && !controller.signal.aborted) {
+      failed = 'Yanıt yarıda kesildi. Lütfen tekrar deneyin.'
     }
 
     if (quotaPayload) {
@@ -726,7 +742,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }))
     }
 
-    return failed ? { ok: false, error: failed } : { ok: true }
+    // keptPartial: an assistant reply (possibly partial) already exists in
+    // the thread, so the composer must not restore the draft — resending
+    // would duplicate the user message and spend quota twice.
+    return failed ? { ok: false, error: failed, keptPartial: Boolean(target?.content) } : { ok: true }
   },
 
   setAgentMode: (on) => set({ agentMode: on && get().model === 'deepseek' }),

@@ -58,11 +58,15 @@ interface TurnstileProps {
   onExpire?: () => void
   onError?: () => void
   size?: 'normal' | 'compact' | 'flexible'
+  // Turnstile tokens are single-use: every server verification consumes the
+  // token. Bump this after each submit attempt to reset the widget and get
+  // a fresh token (otherwise retries fail with a duplicate-token error).
+  resetKey?: number
 }
 
 type Status = 'loading' | 'rendered' | 'token' | 'error'
 
-export function Turnstile({ onToken, onExpire, onError, size = 'flexible' }: TurnstileProps) {
+export function Turnstile({ onToken, onExpire, onError, size = 'flexible', resetKey = 0 }: TurnstileProps) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const widgetIdRef = useRef<string | null>(null)
   const onTokenRef = useRef(onToken)
@@ -146,6 +150,22 @@ export function Turnstile({ onToken, onExpire, onError, size = 'flexible' }: Tur
       }
     }
   }, [])
+
+  const firstResetRef = useRef(true)
+  useEffect(() => {
+    if (firstResetRef.current) {
+      firstResetRef.current = false
+      return
+    }
+    try {
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current)
+        setStatus('rendered')
+      }
+    } catch {
+      return
+    }
+  }, [resetKey])
 
   return (
     <div>

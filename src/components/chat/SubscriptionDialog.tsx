@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { PrivacyPreferences } from '@/components/legal/PrivacyPreferences'
+import { Turnstile } from '@/components/auth/Turnstile'
 import { useAuthStore } from '@/lib/store/auth'
 import { useUIStore } from '@/lib/store/ui'
 import { authApi, subscriptionApi, ApiError, type SubscriptionResponse } from '@/lib/api'
@@ -33,6 +34,9 @@ export function SubscriptionDialog({ open, onClose }: SubscriptionDialogProps) {
   const [loading, setLoading] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteTsToken, setDeleteTsToken] = useState<string | null>(null)
+  const [deleteTsReset, setDeleteTsReset] = useState(0)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
@@ -151,22 +155,40 @@ export function SubscriptionDialog({ open, onClose }: SubscriptionDialogProps) {
                 onChange={(e) => setConfirmText(e.target.value)}
                 autoComplete="off"
               />
+              <Input
+                label="Şifreniz (Google ile giriş yapıyorsanız boş bırakın)"
+                type="password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                autoComplete="current-password"
+              />
+              <Turnstile onToken={setDeleteTsToken} onExpire={() => setDeleteTsToken(null)} resetKey={deleteTsReset} />
+              <p className="-mt-1 text-[11.5px] leading-relaxed text-fg-dim">
+                Güvenlik için şifrenizi doğrulamanız istenir. Google ile giriş yapan hesaplar şifre yerine yalnızca
+                güvenlik doğrulamasını tamamlayabilir.
+              </p>
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
                   variant="danger"
                   loading={deleting}
-                  disabled={!isDeleteConfirmation(confirmText)}
+                  disabled={!isDeleteConfirmation(confirmText) || (!deletePassword && !deleteTsToken)}
                   onClick={async () => {
                     setDeleting(true)
                     try {
-                      await authApi.deleteAccount(DELETE_CONFIRM_PHRASE)
+                      await authApi.deleteAccount(DELETE_CONFIRM_PHRASE, {
+                        password: deletePassword || undefined,
+                        turnstileToken: deleteTsToken || undefined,
+                      })
                       toast('Hesabınız silindi.', { variant: 'success' })
                       await logout()
                       window.location.assign('/')
                     } catch (err) {
                       const msg = err instanceof ApiError ? err.message : 'İşlem başarısız'
                       toast(msg, { variant: 'error' })
+                      // Turnstile token was consumed by the attempt.
+                      setDeleteTsToken(null)
+                      setDeleteTsReset((n) => n + 1)
                     } finally {
                       setDeleting(false)
                     }

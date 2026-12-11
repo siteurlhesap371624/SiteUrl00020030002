@@ -4,6 +4,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ConsentChecks, type ConsentChoice } from '@/components/legal/ConsentChecks'
+import { Turnstile } from '@/components/auth/Turnstile'
 import { LEGAL_PATHS } from '@/content/legal/entity'
 import { ApiError, authApi, buildConsent, legalApi } from '@/lib/api'
 import { useAuthStore } from '@/lib/store/auth'
@@ -46,6 +47,9 @@ function ConsentGateDialog() {
   const [saving, setSaving] = useState(false)
   const [view, setView] = useState<'ask' | 'decline' | 'delete'>('ask')
   const [confirmText, setConfirmText] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteTsToken, setDeleteTsToken] = useState<string | null>(null)
+  const [deleteTsReset, setDeleteTsReset] = useState(0)
   const [deleting, setDeleting] = useState(false)
 
   const accept = async () => {
@@ -86,13 +90,18 @@ function ConsentGateDialog() {
   const removeAccount = async () => {
     setDeleting(true)
     try {
-      await authApi.deleteAccount(DELETE_CONFIRM_PHRASE)
+      await authApi.deleteAccount(DELETE_CONFIRM_PHRASE, {
+        password: deletePassword || undefined,
+        turnstileToken: deleteTsToken || undefined,
+      })
       toast('Hesabınız ve verileriniz silindi.', { variant: 'success' })
       await logout()
       window.location.assign('/')
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'İşlem başarısız'
       toast(msg, { variant: 'error' })
+      setDeleteTsToken(null)
+      setDeleteTsReset((n) => n + 1)
     } finally {
       setDeleting(false)
     }
@@ -131,7 +140,7 @@ function ConsentGateDialog() {
           variant="danger"
           size="md"
           loading={deleting}
-          disabled={!isDeleteConfirmation(confirmText)}
+          disabled={!isDeleteConfirmation(confirmText) || (!deletePassword && !deleteTsToken)}
           onClick={removeAccount}
         >
           Kalıcı olarak sil
@@ -212,6 +221,18 @@ function ConsentGateDialog() {
             onChange={(e) => setConfirmText(e.target.value)}
             autoComplete="off"
           />
+          <Input
+            label="Şifreniz (Google ile giriş yapıyorsanız boş bırakın)"
+            type="password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+            autoComplete="current-password"
+          />
+          <Turnstile onToken={setDeleteTsToken} onExpire={() => setDeleteTsToken(null)} resetKey={deleteTsReset} />
+          <p className="text-[11.5px] leading-relaxed text-fg-dim">
+            Güvenlik için şifrenizi doğrulamanız istenir. Google ile giriş yapan hesaplar şifre yerine yalnızca
+            güvenlik doğrulamasını tamamlayabilir.
+          </p>
         </div>
       )}
     </Dialog>

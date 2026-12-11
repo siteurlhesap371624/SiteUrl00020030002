@@ -49,7 +49,7 @@ export function Message({ message, authorName }: MessageProps) {
             </div>
           ) : null}
           {message.content ? (
-            <div className="mt-1 flex items-center justify-end gap-2 pr-1 text-[11px] text-fg-dim opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="mt-1 flex items-center justify-end gap-2 pr-1 text-[11px] text-fg-dim opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
               <button
                 type="button"
                 onClick={handleCopy}
@@ -113,7 +113,7 @@ export function Message({ message, authorName }: MessageProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:text-fg hover:bg-white/[0.04] opacity-0 group-hover:opacity-100 transition-opacity"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:text-fg hover:bg-white/[0.04] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
             aria-label="Yanıtı kopyala"
           >
             {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}

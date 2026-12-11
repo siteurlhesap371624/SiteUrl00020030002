@@ -141,8 +141,13 @@ export function Composer({ disabled, onSent, onOpenSubscription }: ComposerProps
     setPrepared([])
     const res = await send(text, sending)
     if (!res.ok) {
-      setValue(text)
-      setPrepared(sending)
+      // Only restore the draft when nothing was stored/streamed for this
+      // attempt; if a (partial) reply is already in the thread, restoring
+      // would invite a duplicate send that spends quota twice.
+      if (!res.keptPartial) {
+        setValue(text)
+        setPrepared(sending)
+      }
       if (res.error) toast(res.error, { variant: 'error' })
     } else {
       onSent?.()

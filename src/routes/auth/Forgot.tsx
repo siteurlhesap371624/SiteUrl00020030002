@@ -17,6 +17,7 @@ type FormValues = z.infer<typeof schema>
 
 export default function Forgot() {
   const [tsToken, setTsToken] = useState<string | null>(null)
+  const [tsReset, setTsReset] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const toast = useUIStore((s) => s.toast)
@@ -40,6 +41,9 @@ export default function Forgot() {
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'İşlem başarısız'
       toast(msg, { variant: 'error' })
+      // Token was consumed by the failed attempt; force a fresh widget token.
+      setTsToken(null)
+      setTsReset((n) => n + 1)
     } finally {
       setSubmitting(false)
     }
@@ -76,7 +80,7 @@ export default function Forgot() {
               error={errors.email?.message}
               {...register('email')}
             />
-            <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} />
+            <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} resetKey={tsReset} />
             <Button type="submit" full size="lg" loading={submitting} disabled={!tsToken}>
               Sıfırlama bağlantısı gönder
             </Button>

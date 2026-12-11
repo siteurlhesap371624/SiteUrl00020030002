@@ -35,6 +35,7 @@ type FormValues = z.infer<typeof schema>
 export default function Register() {
   const [showPwd, setShowPwd] = useState(false)
   const [tsToken, setTsToken] = useState<string | null>(null)
+  const [tsReset, setTsReset] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [training, setTraining] = useState<ConsentChoice>(null)
   const [special, setSpecial] = useState<ConsentChoice>(null)
@@ -81,6 +82,9 @@ export default function Register() {
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Kayıt başarısız'
       toast(msg, { variant: 'error' })
+      // Token was consumed by the failed attempt; force a fresh widget token.
+      setTsToken(null)
+      setTsReset((n) => n + 1)
     } finally {
       setSubmitting(false)
     }
@@ -165,7 +169,7 @@ export default function Register() {
             onSpecialChange={setSpecial}
           />
 
-          <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} />
+          <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} resetKey={tsReset} />
 
           <Button type="submit" full size="lg" loading={submitting} disabled={!tsToken}>
             Hesap oluştur

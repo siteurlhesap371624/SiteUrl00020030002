@@ -8,6 +8,7 @@ export function GuestGate() {
   const setGuestGateReady = useChatStore((s) => s.setGuestGateReady)
   const [error, setError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
+  const [tsReset, setTsReset] = useState(0)
 
   const onToken = async (turnstileToken: string) => {
     setChecking(true)
@@ -18,6 +19,8 @@ export function GuestGate() {
       setGuestGateReady(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Doğrulama tamamlanamadı. Lütfen tekrar deneyin.')
+      // Token was consumed by the failed verification; reset for a fresh one.
+      setTsReset((n) => n + 1)
     } finally {
       setChecking(false)
     }
@@ -28,7 +31,7 @@ export function GuestGate() {
       <p className="mb-2 text-[12px] text-fg-muted">
         {checking ? 'Doğrulanıyor...' : 'Misafir olarak devam etmek için kısa güvenlik doğrulamasını tamamlayın.'}
       </p>
-      <Turnstile onToken={onToken} />
+      <Turnstile onToken={onToken} resetKey={tsReset} />
       {error ? <p className="mt-2 text-[12px] text-[color:var(--color-danger)]">{error}</p> : null}
     </div>
   )

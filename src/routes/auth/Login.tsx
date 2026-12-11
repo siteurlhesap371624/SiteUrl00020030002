@@ -25,6 +25,7 @@ type FormValues = z.infer<typeof schema>
 export default function Login() {
   const [showPwd, setShowPwd] = useState(false)
   const [tsToken, setTsToken] = useState<string | null>(null)
+  const [tsReset, setTsReset] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
@@ -56,6 +57,10 @@ export default function Login() {
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Giriş başarısız'
       toast(msg, { variant: 'error' })
+      // The server consumed this Turnstile token; force a fresh one so a
+      // retry does not fail with a duplicate-token verification error.
+      setTsToken(null)
+      setTsReset((n) => n + 1)
     } finally {
       setSubmitting(false)
     }
@@ -122,7 +127,7 @@ export default function Login() {
             </Link>
           </div>
 
-          <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} />
+          <Turnstile onToken={setTsToken} onExpire={() => setTsToken(null)} resetKey={tsReset} />
 
           <Button type="submit" full size="lg" loading={submitting} disabled={!tsToken}>
             Giriş yap

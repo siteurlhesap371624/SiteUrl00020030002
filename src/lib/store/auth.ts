@@ -15,7 +15,7 @@ interface AuthState {
   hydrate: () => void
   setSession: (token: string, user: AuthUser, isPremium?: boolean, legal?: LegalState | null) => void
   setLegal: (legal: LegalState | null) => void
-  refresh: () => Promise<void>
+  refresh: (retried?: boolean) => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -62,13 +62,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setLegal: (legal) => set({ legal }),
 
-  refresh: async () => {
+  refresh: async (retried = false) => {
     const requestToken = get().token
     set({ isLoading: true })
     try {
       const res = await authApi.verifySession()
       if (get().token !== requestToken) return
       if (!res.valid) {
+        // Multi-tab renewal race: another tab may have renewed the session
+        // (the server blacklists the predecessor token) and stored a fresh
+        // token while this tab's verify was in flight. Adopt that token
+        // instead of clobbering storage with a logout.
+        let stored: string | null = null
+        try {
+          stored = localStorage.getItem(STORAGE_KEYS.token)
+        } catch {
+          stored = null
+        }
+        if (!retried && stored && stored !== requestToken) {
+          set({ token: stored })
+          await get().refresh(true)
+          return
+        }
         persist(null, null)
         set({ token: null, user: null, isPremium: false, legal: null })
         useForumStore.getState().reset()
@@ -105,3 +120,22 @@ onUnauthorized(() => {
   useForumStore.getState().reset()
   void import('@/lib/store/chat').then(({ useChatStore }) => useChatStore.getState().resetSession())
 })
+
+// Mirror login/logout/renewal across tabs: the storage event fires only in
+// OTHER tabs, so adopting the new token here keeps every tab on the same
+// session instead of one tab clobbering storage with a stale-token logout.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEYS.token) return
+    const state = useAuthStore.getState()
+    if (event.newValue === state.token) return
+    if (!event.newValue) {
+      useAuthStore.setState({ token: null, user: null, isPremium: false, legal: null, isHydrated: true })
+      useForumStore.getState().reset()
+      void import('@/lib/store/chat').then(({ useChatStore }) => useChatStore.getState().resetSession())
+      return
+    }
+    useAuthStore.setState({ token: event.newValue })
+    void state.refresh()
+  })
+}

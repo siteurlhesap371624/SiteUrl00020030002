@@ -68,8 +68,10 @@ export const authApi = {
 
   logout: () => api.post<{ success: boolean }>('/auth/logout', {}).catch(() => ({ success: true })),
 
-  deleteAccount: (confirm: string) =>
-    api.del<{ success: boolean }>('/auth/account', { confirm }),
+  // Server requires step-up proof besides the confirm phrase: account
+  // password, or (Google-linked accounts) a fresh Turnstile token.
+  deleteAccount: (confirm: string, stepUp?: { password?: string; turnstileToken?: string }) =>
+    api.del<{ success: boolean }>('/auth/account', { confirm, ...(stepUp?.password ? { password: stepUp.password } : {}), ...(stepUp?.turnstileToken ? { turnstileToken: stepUp.turnstileToken } : {}) }),
 }
 
 export const chatApi = {

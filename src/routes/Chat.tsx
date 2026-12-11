@@ -144,6 +144,7 @@ export default function Chat() {
           sidebarOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
         )}
         aria-hidden={!sidebarOpen}
+        inert={!sidebarOpen}
       >
         <div className="absolute inset-0 bg-black/70" onClick={() => setSidebarOpen(false)} />
         <div
@@ -209,7 +210,7 @@ export default function Chat() {
               <div className="flex flex-col gap-7">
                 {messages.map((m, i) => (
                   <Message
-                    key={(m.id ?? `${i}_${m.role}_${m.created_at ?? ''}`).toString()}
+                    key={(m.clientKey ?? m.id ?? `${i}_${m.role}_${m.created_at ?? ''}`).toString()}
                     message={m}
                     authorName={user?.name}
                   />
