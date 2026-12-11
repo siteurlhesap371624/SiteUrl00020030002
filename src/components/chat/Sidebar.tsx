@@ -6,7 +6,6 @@ import {
   Trash2,
   LogIn,
   Settings,
-  CreditCard,
   Info,
   LogOut,
   ChevronsLeft,
@@ -227,22 +226,29 @@ export function Sidebar({ onOpenSettings, onOpenSubscription, onOpenModelInfo }:
         <div className="space-y-0.5 rounded-[20px] border border-white/[0.06] bg-white/[0.02] p-1.5">
           <SidebarButton icon={<Info className="h-4 w-4" />} onClick={onOpenModelInfo} label="Model bilgisi" />
           <SidebarButton icon={<Settings className="h-4 w-4" />} onClick={onOpenSettings} label="Kişiselleştirme" />
-          <SidebarButton icon={<CreditCard className="h-4 w-4" />} onClick={onOpenSubscription} label="Plan ve hesap" />
         </div>
       </div>
 
       <div className="px-3 pb-3">
         {user ? (
           <div className="flex items-center gap-3 rounded-[20px] border border-white/[0.06] bg-white/[0.02] p-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-brand)]/15 text-[color:var(--color-brand-hover)] text-[13px] font-medium">
-              {getInitials(user.name)}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-fg">{user.name || user.email}</p>
-              <Badge variant={isPremium ? 'brand' : 'outline'} className="!text-[10px] !py-0 !px-1.5">
-                {isPremium ? 'Plus' : 'Ücretsiz'}
-              </Badge>
-            </div>
+            <button
+              type="button"
+              onClick={onOpenSubscription}
+              aria-label="Plan ve hesap ayarlarını aç"
+              title="Plan ve hesap"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] text-left transition-opacity hover:opacity-90"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-brand)]/15 text-[color:var(--color-brand-hover)] text-[13px] font-medium">
+                {getInitials(user.name)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-medium text-fg">{user.name || user.email}</span>
+                <Badge variant={isPremium ? 'brand' : 'outline'} className="!text-[10px] !py-0 !px-1.5">
+                  {isPremium ? 'Plus' : 'Ücretsiz'}
+                </Badge>
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => void logout()}
