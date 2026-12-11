@@ -527,17 +527,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const activeChatId = get().activeChatId === 'new' || !get().activeChatId ? 'new' : get().activeChatId
     const useAgent = get().agentMode && model === 'deepseek'
     const streamKey = `stream-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    const userKey = `${streamKey}:user`
+    const assistantKey = `${streamKey}:assistant`
     const optimisticUser: ChatMessage = {
       role: 'user',
       content: trimmed,
-      clientKey: streamKey,
+      clientKey: userKey,
       created_at: now,
       attachments: optimisticAttachments.length > 0 ? optimisticAttachments : undefined,
     }
     const placeholder: ChatMessage = {
       role: 'assistant',
       content: '',
-      clientKey: streamKey,
+      clientKey: assistantKey,
       created_at: new Date().toISOString(),
       model,
       streaming: true,
@@ -557,7 +559,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       streamingId: streamKey,
     }))
 
-    const patch = createPatcher(set, get, streamKey)
+    const patch = createPatcher(set, get, assistantKey)
     const clearSendingIfCurrent = () =>
       set((s) => (s.streamingId === streamKey ? { isSending: false, streamingId: null } : {}))
     let resolvedChatId: number | null = typeof activeChatId === 'number' ? activeChatId : null
@@ -681,7 +683,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       // Rejected before streaming: remove the optimistic pair (nothing was
       // stored server-side) and show the limit dialog instead of a toast.
       set((s) => ({
-        messages: s.messages.filter((m) => m.clientKey !== streamKey),
+        messages: s.messages.filter((m) => m.clientKey !== userKey && m.clientKey !== assistantKey),
         ...(s.streamingId === streamKey ? { isSending: false, streamingId: null } : {}),
         quota: quotaPayload?.quota ?? s.quota,
         limitHit: {
@@ -695,7 +697,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       return { ok: false }
     }
 
-    const target = get().messages.find((m) => m.clientKey === streamKey)
+    const target = get().messages.find((m) => m.clientKey === assistantKey)
     const stillOnOriginChat = get().activeChatId === activeChatId
 
     if (failed && target && target.role === 'assistant' && !target.content) {
