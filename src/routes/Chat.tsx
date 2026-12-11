@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowDown, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useAuthStore } from '@/lib/store/auth'
 import { useChatStore } from '@/lib/store/chat'
 import type { ModelId } from '@/lib/config'
@@ -44,6 +44,9 @@ export default function Chat() {
   const toggleSidebarCollapsed = useUIStore((s) => s.toggleSidebarCollapsed)
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const stickToBottomRef = useRef(true)
+  const prevSendingRef = useRef(false)
+  const [showScrollDown, setShowScrollDown] = useState(false)
   const [openPersonalization, setOpenPersonalization] = useState(false)
   const [openSubscription, setOpenSubscription] = useState(false)
   const [openModelInfo, setOpenModelInfo] = useState(false)
@@ -66,11 +69,43 @@ export default function Chat() {
     }
   }, [searchParams, setModel, setSearchParams])
 
+  // Follow the stream only while pinned to the bottom. Scrolling up
+  // unpins (a jump-to-bottom button appears) so reading history while the
+  // model writes is never fought by auto-scroll.
   useEffect(() => {
+    if (isSending && !prevSendingRef.current) {
+      stickToBottomRef.current = true
+      setShowScrollDown(false)
+    }
+    prevSendingRef.current = isSending
     const el = scrollRef.current
-    if (!el) return
+    if (!el || !stickToBottomRef.current) return
     el.scrollTop = el.scrollHeight
   }, [messages, isSending])
+
+  useEffect(() => {
+    stickToBottomRef.current = true
+    setShowScrollDown(false)
+    const el = scrollRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [activeChatId])
+
+  const handleScroll = () => {
+    const el = scrollRef.current
+    if (!el) return
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight
+    const pinned = gap < 80
+    stickToBottomRef.current = pinned
+    setShowScrollDown(!pinned)
+  }
+
+  const jumpToBottom = () => {
+    const el = scrollRef.current
+    if (!el) return
+    stickToBottomRef.current = true
+    setShowScrollDown(false)
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }
 
   const hasMessages = messages.length > 0
 
@@ -165,7 +200,8 @@ export default function Chat() {
           </div>
         </header>
 
-        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto">
           {!hasMessages ? (
             <WelcomeView />
           ) : (
@@ -189,6 +225,18 @@ export default function Chat() {
               </div>
             </div>
           )}
+        </div>
+        {showScrollDown ? (
+          <button
+            type="button"
+            onClick={jumpToBottom}
+            aria-label="En aşağı in"
+            title="En aşağı in"
+            className="absolute right-3 bottom-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[color:var(--color-surface-2)] text-fg shadow-lg transition-colors hover:border-white/25"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </button>
+        ) : null}
         </div>
 
         {workspace && typeof activeChatId === 'number' ? (
