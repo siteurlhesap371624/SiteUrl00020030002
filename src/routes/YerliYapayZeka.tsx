@@ -5,8 +5,8 @@ import { YERLI_YAPAY_ZEKA } from '@/content/seoGuides'
 
 const MODEL_ROWS: { model: string; developer: string; focus: string; media: string; agent: string }[] = [
   {
-    model: 'Qwen 3.8 Flash Next',
-    developer: 'Qwen (Alibaba)',
+    model: 'DeepSeek V4.1 Flash',
+    developer: 'DeepSeek',
     focus: 'Genel amaçlı, çok modlu',
     media: 'Görsel ve belge destekli',
     agent: 'Web araştırması ve agent modu aktif',
@@ -16,7 +16,7 @@ const MODEL_ROWS: { model: string; developer: string; focus: string; media: stri
     developer: 'Açık kaynak (Apache 2.0)',
     focus: 'Arka planda yedek model (seçilemez)',
     media: '—',
-    agent: 'Qwen 3.8 Flash Next’e ulaşılamazsa devreye girer',
+    agent: 'DeepSeek V4.1 Flash’e ulaşılamazsa devreye girer',
   },
   {
     model: 'Yedikule 1.4',

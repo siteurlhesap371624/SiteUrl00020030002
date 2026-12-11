@@ -114,7 +114,7 @@ export function applicationLd(): Json {
     installUrl: PLAY_STORE_URL,
     featureList: [
       'Türkçe yapay zeka sohbeti',
-      'Qwen 3.8 Flash Next modeli',
+      'DeepSeek V4.1 Flash modeli',
       'Yerli dil modeli Yedikule 1.4',
       'Agent modu ile çok adımlı görevler',
       'Görsel ve belge ekleme',

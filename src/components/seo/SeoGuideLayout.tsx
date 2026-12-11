@@ -94,7 +94,7 @@ export function SeoGuideLayout({ guide, children }: SeoGuideLayoutProps) {
         <div className="mt-14 rounded-[var(--radius-xl)] border border-[color:var(--color-brand)]/30 bg-[linear-gradient(120deg,rgba(16,185,129,0.08),transparent_55%)] p-6 md:p-8">
           <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Marul AI’ı hemen deneyin</h2>
           <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-fg-muted">
-            Türkçe yapay zeka asistanınızı tarayıcıdan başlatın: Qwen 3.8 Flash Next ile görsel ve belge ekleyin, agent
+            Türkçe yapay zeka asistanınızı tarayıcıdan başlatın: DeepSeek V4.1 Flash ile görsel ve belge ekleyin, agent
             moduyla araştırma ve dosya üretimini yaptırın. Günlük kullanım hakkı token bazlıdır ve her gün yenilenir.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2.5">

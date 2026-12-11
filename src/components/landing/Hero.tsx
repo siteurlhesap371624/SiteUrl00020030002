@@ -28,7 +28,7 @@ export function Hero() {
             <div className="max-w-sm">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-dim">Önizleme</p>
               <p className="mt-2 text-[14px] leading-relaxed text-fg-muted">
-                Yukarıdaki arayüzün tamamı hazır. Qwen 3.8 Flash Next ile Türkçe sohbeti şimdi deneyin.
+                Yukarıdaki arayüzün tamamı hazır. DeepSeek V4.1 Flash ile Türkçe sohbeti şimdi deneyin.
               </p>
             </div>
 
@@ -73,7 +73,7 @@ function HeroPreview() {
           </div>
           <div className="text-[11px] text-fg-dim font-mono">marulai.com.tr/sohbet</div>
           <div className="inline-flex items-center rounded-full border border-[color:var(--color-border)] px-2 py-0.5 text-[10px] text-fg-muted">
-            <span className="font-mono">Qwen 3.8 Flash Next</span>
+            <span className="font-mono">DeepSeek V4.1 Flash</span>
           </div>
         </div>
 

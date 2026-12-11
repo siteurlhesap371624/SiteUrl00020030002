@@ -89,7 +89,7 @@ export function Composer({ disabled, onSent, onOpenSubscription }: ComposerProps
     const list = Array.from(files)
     if (list.length === 0) return
     if (model === 'yedikule') {
-      toast('Yedikule 1.4 görsel ve belge desteklemez. Ek göndermek için Qwen 3.8 Flash Next seçin.', {
+      toast('Yedikule 1.4 görsel ve belge desteklemez. Ek göndermek için DeepSeek V4.1 Flash seçin.', {
         variant: 'warn',
       })
       return
@@ -136,12 +136,15 @@ export function Composer({ disabled, onSent, onOpenSubscription }: ComposerProps
     const text = value
     const sending = prepared
     setValue('')
+    // Clear staged attachments the moment sending starts so the composer
+    // is empty while the answer streams; restore everything only on failure.
+    setPrepared([])
     const res = await send(text, sending)
     if (!res.ok) {
       setValue(text)
+      setPrepared(sending)
       if (res.error) toast(res.error, { variant: 'error' })
     } else {
-      setPrepared([])
       onSent?.()
     }
   }

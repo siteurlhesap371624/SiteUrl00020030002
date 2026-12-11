@@ -7,7 +7,6 @@ import { TypingDots } from './TypingDots'
 import { AgentTimeline, ArtifactList, FileStream, SourceList, ThinkingPanel } from './AgentPanels'
 import { copyToClipboard, formatBytes, getInitials } from '@/lib/utils'
 import { useChatStore } from '@/lib/store/chat'
-import { useUIStore } from '@/lib/store/ui'
 import { STORAGE_KEYS, config } from '@/lib/config'
 import type { AttachmentRef, ChatMessage } from '@/lib/api'
 
@@ -157,7 +156,6 @@ function UserAttachments({ attachments }: { attachments: AttachmentRef[] }) {
 }
 
 function AttachmentImage({ item }: { item: AttachmentRef }) {
-  const toast = useUIStore((s) => s.toast)
   const [src, setSrc] = useState<string | null>(item.previewUrl || null)
   const [failed, setFailed] = useState(Boolean(item.expired))
 
@@ -195,36 +193,27 @@ function AttachmentImage({ item }: { item: AttachmentRef }) {
     }
   }, [item.id, item.expired, item.previewUrl])
 
+  // Sent attachments are inert: clicking a tile does nothing (no full-view
+  // navigation to a data: URL). The composer preview is the place to review
+  // an image before sending.
   if (failed || item.expired) {
     return (
-      <button
-        type="button"
-        onClick={() =>
-          toast('Bu görsel, gizlilik amacıyla belirlenen sürenin sonunda sunucudan kalıcı olarak silindi; artık görüntülenemiyor.', {
-            variant: 'warn',
-          })
-        }
+      <div
         title="Görsel artık görüntülenemiyor"
         aria-label="Görsel artık görüntülenemiyor"
-        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-white/15 bg-white/[0.03] text-fg-dim transition-colors hover:text-fg-muted"
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-white/15 bg-white/[0.03] text-fg-dim"
       >
         <ImageOff className="h-4 w-4" />
-      </button>
+      </div>
     )
   }
   if (!src) {
     return <div className="h-16 w-16 shrink-0 animate-pulse rounded-lg border border-white/10 bg-white/[0.04]" aria-hidden="true" />
   }
   return (
-    <button
-      type="button"
-      onClick={() => window.open(src, '_blank', 'noopener')}
-      title="Görseli tam boy aç"
-      aria-label="Görseli tam boy aç"
-      className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 transition-opacity hover:opacity-90"
-    >
-      <img src={src} alt={item.name} className="h-full w-full object-cover" />
-    </button>
+    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10" title={item.name}>
+      <img src={src} alt={item.name} className="h-full w-full object-cover" draggable={false} />
+    </div>
   )
 }
 

@@ -9,7 +9,7 @@ const points: Point[] = [
   {
     num: '01',
     lead: 'Üç model, tek arayüz.',
-    body: 'Varsayılan Qwen 3.8 Flash Next görsel ve belgeleri de anlar; araştırma ve dosya üretimi için agent moduyla çalışır. Yedikule 1.4 ise kendi yerli modelimdir. Konuşmanın ortasında bile geçiş yapabilirsin.',
+    body: 'Varsayılan DeepSeek V4.1 Flash görsel ve belgeleri de anlar; araştırma ve dosya üretimi için agent moduyla çalışır. Yedikule 1.4 ise kendi yerli modelimdir. Konuşmanın ortasında bile geçiş yapabilirsin.',
   },
   {
     num: '02',

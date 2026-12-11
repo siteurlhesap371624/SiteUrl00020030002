@@ -123,7 +123,7 @@ export default function Terms() {
 
         <Section id="yapay-zeka" number={5} title="Hizmetin kapsamı ve yapay zeka çıktılarının niteliği">
           <p>
-            Marul AI bir yapay zeka hizmetidir. Yanıtlar; Qwen 3.8 Flash Next modeli, açık kaynak Qwen3.6 modeli ve
+            Marul AI bir yapay zeka hizmetidir. Yanıtlar; DeepSeek V4.1 Flash modeli, açık kaynak Qwen3.6 modeli ve
             kendi geliştirdiğimiz Yedikule 1.4 modeli gibi dil modelleri tarafından otomatik olarak üretilir; bir
             insan tarafından yazılmaz veya gönderilmeden önce kontrol edilmez. Hangi modelin kullanılacağı sohbet
             ekranında seçiminize göre belirlenir; bir modele ulaşılamadığında yanıt, koşullara göre yedek modelle
