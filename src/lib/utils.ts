@@ -97,30 +97,13 @@ export function stripMarkdown(input: string): string {
 }
 
 // Lightweight token estimate for live reasoning text (providers only report
-// exact reasoningTokens at the end). Uses Unicode word segments so the UI
-// speaks in tokens, never raw character counts.
+// exact reasoningTokens at the end). Deliberately mirrors the server-side
+// fallback estimator (ceil(codepoints / 3.2)) so the displayed estimate and
+// the quota accounting can never drift apart; exact provider counts are
+// preferred whenever they are available.
 export function estimateTokenCount(text: string): number {
   if (!text) return 0
-  const SegmenterCtor = (Intl as unknown as { Segmenter?: new (locale: string, opts: { granularity: string }) => { segment: (value: string) => Iterable<{ segment: string }> } }).Segmenter
-  let count = 0
-  if (typeof SegmenterCtor === 'function') {
-    try {
-      const segmenter = new SegmenterCtor('tr-TR', { granularity: 'word' })
-      for (const part of segmenter.segment(text)) {
-        const value = part.segment
-        if (!value.trim()) continue
-        if (/^[\p{P}\p{S}]$/u.test(value.trim())) count += 1
-        else count += Math.max(1, Math.ceil(Array.from(value).length / 3.5))
-      }
-      return count
-    } catch {
-      // fall through to the word heuristic below
-    }
-  }
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    count += Math.max(1, Math.ceil(Array.from(word).length / 3.5))
-  }
-  return count
+  return Math.ceil(Array.from(text).length / 3.2)
 }
 
 export function formatTokenCount(value: number): string {

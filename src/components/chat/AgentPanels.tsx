@@ -133,13 +133,16 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
       ? 'Hazırlanıyor'
       : `${list.length} adımda tamamlandı`
 
+  const expandable = list.length > 0
+
   return (
     <div className="mb-2">
       <button
         type="button"
+        disabled={!expandable}
         onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 py-1 text-left text-[12px] transition-opacity hover:opacity-100"
+        aria-expanded={expandable ? open : undefined}
+        className="flex w-full items-center gap-2 py-1 text-left text-[12px] transition-opacity hover:opacity-100 disabled:cursor-default"
       >
         {active ? (
           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[color:var(--color-brand-hover)]" />
@@ -151,16 +154,18 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
               {doneCount}/{list.length}
             </span>
           ) : null}
-          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')} />
+          {expandable ? (
+            <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')} />
+          ) : null}
         </span>
       </button>
-      {!open ? null : (
+      {!open || !expandable ? null : (
       <ol className="mt-1 space-y-0.5 pl-0.5">
         {list.map((step, index) => {
           const Icon = STEP_ICONS[step.name] ?? Globe
           const isRunning = step.status === 'running'
           const isError = step.status === 'error'
-          const isLast = index === list.length - 1 && !showPending
+          const isLast = index === list.length - 1
           const label = isRunning ? step.label : STEP_DONE_LABELS[step.name] ?? step.label
           const result = isRunning ? '' : stepResult(step)
 
@@ -202,18 +207,6 @@ export function AgentTimeline({ steps, pending = false }: AgentTimelineProps) {
             </li>
           )
         })}
-        {showPending ? (
-          <li className="flex gap-2.5 py-1">
-            <span className="flex w-4 shrink-0 justify-center">
-              <Loader2 className="mt-[3px] h-3.5 w-3.5 animate-spin text-[color:var(--color-brand-hover)]" />
-            </span>
-            <span className="min-w-0 flex-1 pb-0.5 text-[12.5px]">
-              <span className="shimmer-text font-medium">
-                {list.length === 0 ? 'Hazırlanıyor' : 'Yanıt hazırlanıyor'}
-              </span>
-            </span>
-          </li>
-        ) : null}
       </ol>
       )}
     </div>
