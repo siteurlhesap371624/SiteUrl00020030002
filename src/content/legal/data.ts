@@ -10,16 +10,16 @@ export const RECIPIENTS_ABROAD: Recipient[] = [
   {
     name: 'EVREN LLM Geçidi (SSB)',
     location: 'Türkiye',
-    role: 'DeepSeek V4.1 Flash modelinin çalıştırılması (EVREN üzerinden)',
+    role: 'Qwen 3.8 Flash Next modelinin çalıştırılması (EVREN üzerinden)',
     data: 'Bu modelle gönderdiğiniz mesajlar, sohbet geçmişinin modele verilen bölümü, adınız, kişiselleştirme talimatınız, yüklediğiniz görseller ve belgelerinizden cihazınızda çıkarılan metinler; agent görevlerinde okunan sayfa ve dosya içerikleri. EVREN, kullanım verilerini KVKK kapsamında işlediğini; org düzeyinde corpus izni ve kullanıcı düzeyinde unutulma (tombstone) mekanizmaları bulunduğunu belirtir. Veriler Türkiye’deki altyapıda işlenir.',
-    when: 'DeepSeek V4.1 Flash modelini veya agent modunu kullandığınızda, görsel ya da belge eklediğinizde',
+    when: 'Qwen 3.8 Flash Next modelini veya agent modunu kullandığınızda, görsel ya da belge eklediğinizde',
   },
   {
     name: 'Groq, Inc.',
     location: 'ABD',
-    role: 'Qwen3.6 modelinin yalnızca DeepSeek V4.1 Flash’e ulaşılamadığında arka plan yedeği olarak çalıştırılması ve sohbet başlıklarının üretilmesi',
+    role: 'Qwen3.6 modelinin yalnızca Qwen 3.8 Flash Next’e ulaşılamadığında arka plan yedeği olarak çalıştırılması ve sohbet başlıklarının üretilmesi',
     data: 'Yedek model devreye girdiğinde gönderilen mesajlar, sohbet geçmişinin modele verilen bölümü, adınız, kişiselleştirme talimatınız; başlık üretiminde yalnızca ilk mesajınız veya üçüncü mesajda ilk mesajınız ile o anki mesajınızın kısa bölümü',
-    when: 'DeepSeek V4.1 Flash’e ulaşılamadığında (arka planda, seçiminiz olmadan); DeepSeek sohbetlerinde başlık yalnızca 1. ve 3. kullanıcı mesajında üretilirken',
+    when: 'Qwen 3.8 Flash Next’e ulaşılamadığında (arka planda, seçiminiz olmadan); Qwen 3.8 Flash Next sohbetlerinde başlık yalnızca 1. ve 3. kullanıcı mesajında üretilirken',
   },
   {
     name: 'Cloudflare, Inc.',

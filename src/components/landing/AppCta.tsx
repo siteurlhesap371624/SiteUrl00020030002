@@ -78,7 +78,7 @@ export function AppCta() {
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-medium text-fg-muted">Yeni sohbet</span>
                     <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9.5px] text-fg-muted">
-                      DeepSeek V4.1 Flash
+                      Qwen 3.8 Flash Next
                     </span>
                   </div>
                   <div className="mt-5 flex flex-col gap-2.5 text-[11px]">

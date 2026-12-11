@@ -131,7 +131,7 @@ export function PersonalizationDialog({ open, onClose }: PersonalizationDialogPr
           </span>
           <p className="text-[12.5px] leading-relaxed text-fg-muted">
             Talimatınız yalnızca <strong className="text-fg">ton, format ve odak</strong> belirler; güvenlik ve doğruluk
-            kurallarını asla değiştirmez. DeepSeek V4.1 Flash sohbetlerinde uygulanır; Yedikule 1.4 sohbetlerinde etkisi
+            kurallarını asla değiştirmez. Qwen 3.8 Flash Next sohbetlerinde uygulanır; Yedikule 1.4 sohbetlerinde etkisi
             yoktur.
           </p>
         </div>

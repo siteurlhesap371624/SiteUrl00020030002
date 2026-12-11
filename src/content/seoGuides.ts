@@ -85,7 +85,7 @@ export const YERLI_YAPAY_ZEKA: SeoGuideData = {
       paragraphs: [
         'Yedikule 1.4, Marul AI tarafından Türkçe için sıfırdan eğitilmiş bir dil modelidir. Yaklaşık 202 milyon parametresi, 48.000 sözcüklü Türkçe Byte-Level BPE tokenizer’ı ve 2.048 token bağlam uzunluğu ile küçük ölçekli ama dile özel bir model olarak tasarlandı. Her yanıtta kısa bir iç plan üretir; bu düşünme adımlarını sohbet ekranında izleyebilirsiniz.',
         'Modelin ağırlıkları Hugging Face üzerinde açık yayımlanır; GGUF sürümüyle llama.cpp, Ollama veya LM Studio gibi araçlarla, ekran kartı olmadan da kişisel ya da kurumsal cihazlarda çalıştırılabilir. Bu sayede sözleşme, form ve yazışma gibi hassas içerikler veri dışarı çıkmadan yerelde işlenebilir.',
-        'Küçük bir model olduğu için sınırları da açıktır: geniş dünya bilgisi ve çok adımlı aritmetikte büyük ticari modellere göre zayıftır. Marul AI içinde araştırma, dosya üretimi ve çok adımlı görevler için DeepSeek V4.1 Flash sunulur; varsayılan model DeepSeek V4.1 Flash’dir.',
+        'Küçük bir model olduğu için sınırları da açıktır: geniş dünya bilgisi ve çok adımlı aritmetikte büyük ticari modellere göre zayıftır. Marul AI içinde araştırma, dosya üretimi ve çok adımlı görevler için Qwen 3.8 Flash Next sunulur; varsayılan model Qwen 3.8 Flash Next’dir.',
       ],
     },
     {
@@ -101,8 +101,8 @@ export const YERLI_YAPAY_ZEKA: SeoGuideData = {
       id: 'hangi-model',
       heading: 'Hangi durumda hangi model?',
       paragraphs: [
-        'Marul AI içinde iki model seçilir ve sohbet ekranının üstünden istediğiniz an geçiş yapabilirsiniz. DeepSeek V4.1 Flash; görsel ve belge anlama, web araştırması (agent modu) ve dosya üretimi gerektiren işlerin varsayılanıdır. Qwen3.6 artık seçilemez; DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda bu açık kaynak modelle sürdürülür.',
-        'Yedikule 1.4 ise günlük Türkçe sohbet, metin düzeltme, kısa özetleme ve düşünme adımlarını görmek istediğiniz konuşmalar için yerli seçenektir; araç kullanımı ve ek dosya bu modelde kapalıdır. Karar verirken işin türüne bakmak yeterlidir: belge ve görsel varsa DeepSeek V4.1 Flash, yalnızca Türkçe sohbet ve yerli model deneyimi isteniyorsa Yedikule 1.4 uygundur.',
+        'Marul AI içinde iki model seçilir ve sohbet ekranının üstünden istediğiniz an geçiş yapabilirsiniz. Qwen 3.8 Flash Next; görsel ve belge anlama, web araştırması (agent modu) ve dosya üretimi gerektiren işlerin varsayılanıdır. Qwen3.6 artık seçilemez; Qwen 3.8 Flash Next’e ulaşılamadığında yanıtlar arka planda bu açık kaynak modelle sürdürülür.',
+        'Yedikule 1.4 ise günlük Türkçe sohbet, metin düzeltme, kısa özetleme ve düşünme adımlarını görmek istediğiniz konuşmalar için yerli seçenektir; araç kullanımı ve ek dosya bu modelde kapalıdır. Karar verirken işin türüne bakmak yeterlidir: belge ve görsel varsa Qwen 3.8 Flash Next, yalnızca Türkçe sohbet ve yerli model deneyimi isteniyorsa Yedikule 1.4 uygundur.',
       ],
     },
   ],
@@ -147,7 +147,7 @@ export const TURK_YAPAY_ZEKA: SeoGuideData = {
     {
       question: 'Türk yapay zeka asistanı görsel ve belge anlayabilir mi?',
       shortAnswer:
-        'Marul AI’da DeepSeek V4.1 Flash ile görsel ve belge ekleyebilirsiniz. Belgenin aslı sunucuya yüklenmez; metni cihazınızda çıkarılıp gönderilir. Eklediğiniz görseller en fazla 4 saat saklanır ve sonra kalıcı olarak silinir. Qwen3.6 arayüzden seçilemez; yalnızca DeepSeek V4.1 Flash’e ulaşılamadığında arka planda devreye giren yedek modeldir. Yedikule 1.4’te ek kapalıdır.',
+        'Marul AI’da Qwen 3.8 Flash Next ile görsel ve belge ekleyebilirsiniz. Belgenin aslı sunucuya yüklenmez; metni cihazınızda çıkarılıp gönderilir. Eklediğiniz görseller en fazla 4 saat saklanır ve sonra kalıcı olarak silinir. Qwen3.6 arayüzden seçilemez; yalnızca Qwen 3.8 Flash Next’e ulaşılamadığında arka planda devreye giren yedek modeldir. Yedikule 1.4’te ek kapalıdır.',
     },
   ],
   sections: [
@@ -163,11 +163,11 @@ export const TURK_YAPAY_ZEKA: SeoGuideData = {
       id: 'ozellikler',
       heading: 'Marul AI’ın özellikleri',
       paragraphs: [
-        'Marul AI iki seçilebilir model sunar: Varsayılan ve çok modlu DeepSeek V4.1 Flash ile kendi yerli modelimiz Yedikule 1.4. Sohbet ekranının üstündeki model seçiciden model değiştirebilirsiniz; agent modu DeepSeek V4.1 Flash ile çalışır. Açık kaynak Qwen3.6 ise artık seçilemez; DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür.',
+        'Marul AI iki seçilebilir model sunar: Varsayılan ve çok modlu Qwen 3.8 Flash Next ile kendi yerli modelimiz Yedikule 1.4. Sohbet ekranının üstündeki model seçiciden model değiştirebilirsiniz; agent modu Qwen 3.8 Flash Next ile çalışır. Açık kaynak Qwen3.6 ise artık seçilemez; Qwen 3.8 Flash Next’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür.',
         'Agent modu; modelin internette araştırma yapmasını, sayfaları okumasını ve kod, tablo gibi dosyaları çalışma klasörünüzde üretmesini sağlar. Üretilen dosyalar tek tek ya da zip olarak indirilebilir. Agent modunda kod çalıştırılmaz; dosyalar ara yüz kartlarıyla size gösterilir.',
       ],
       bullets: [
-        'Görsel ve belge ekleme (DeepSeek V4.1 Flash ile; belgelerin metni cihazınızda çıkarılır)',
+        'Görsel ve belge ekleme (Qwen 3.8 Flash Next ile; belgelerin metni cihazınızda çıkarılır)',
         'Agent modu: web araştırması, kaynak gösterimi, kod ve tablo dosyası üretimi',
         'Kişiselleştirme talimatı ile ton ve format tercihi',
         'Token bazlı günlük kullanım hakkı; ücretsiz plan her gün yenilenir',
@@ -214,7 +214,7 @@ export const TURK_YAPAY_ZEKA: SeoGuideData = {
     },
     {
       q: 'Marul AI hangi modelleri kullanıyor?',
-      a: 'Varsayılan olarak DeepSeek V4.1 Flash modeli kullanılır; Karakuş Tech’in kendi yerli modeli Yedikule 1.4 de seçilebilir. Açık kaynak Qwen3.6 ise arayüzden seçilemez; DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda Qwen3.6 ile sürdürülür.',
+      a: 'Varsayılan olarak Qwen 3.8 Flash Next modeli kullanılır; Karakuş Tech’in kendi yerli modeli Yedikule 1.4 de seçilebilir. Açık kaynak Qwen3.6 ise arayüzden seçilemez; Qwen 3.8 Flash Next’e ulaşılamadığında yanıtlar arka planda Qwen3.6 ile sürdürülür.',
     },
   ],
 }
@@ -235,7 +235,7 @@ export const YAPAY_ZEKA_ASISTANI: SeoGuideData = {
     {
       question: 'Agent modu nedir?',
       shortAnswer:
-        'Agent modu, yapay zeka asistanının isteğinizi tek yanıtla geçiştirmeyip adımlara bölerek yürütmesidir: Araştırma yapar, sayfaları okur, kod ve tabloları dosyalar hâlinde üretir ve ilerlemeyi ara yüzde gösterir. Marul AI’da agent modu DeepSeek V4.1 Flash ile çalışır; kod çalıştırmaz, dosyaları teslim eder.',
+        'Agent modu, yapay zeka asistanının isteğinizi tek yanıtla geçiştirmeyip adımlara bölerek yürütmesidir: Araştırma yapar, sayfaları okur, kod ve tabloları dosyalar hâlinde üretir ve ilerlemeyi ara yüzde gösterir. Marul AI’da agent modu Qwen 3.8 Flash Next ile çalışır; kod çalıştırmaz, dosyaları teslim eder.',
     },
     {
       question: 'Yapay zeka asistanı ücretsiz kullanılabilir mi?',
@@ -256,8 +256,8 @@ export const YAPAY_ZEKA_ASISTANI: SeoGuideData = {
       id: 'modeller',
       heading: 'Büyük dil modeli (LLM) nedir?',
       paragraphs: [
-        'Büyük dil modeli (LLM), çok büyük metin kütleleri üzerinde eğitilmiş ve insan diline benzer şekilde metin üretebilen yapay zeka modelidir. Marul AI içinde iki model seçebilirsiniz: çok modlu DeepSeek V4.1 Flash ve Türkçe için sıfırdan eğitilmiş yerli Yedikule 1.4. Açık kaynak Qwen3.6 ise seçilemez; yalnızca arka plan yedeği olarak çalışır.',
-        'Modeller arasındaki fark; bağlam uzunluğu, çok modluluk (görsel ve belge anlama), araç kullanımı ve dil odağıdır. DeepSeek V4.1 Flash; geniş bağlam penceresi, görsel ve belge desteğiyle genel amaçlı varsayılan modeldir. Yedikule 1.4 ise küçük ölçekli ama Türkçe’ye özel yerli modeldir.',
+        'Büyük dil modeli (LLM), çok büyük metin kütleleri üzerinde eğitilmiş ve insan diline benzer şekilde metin üretebilen yapay zeka modelidir. Marul AI içinde iki model seçebilirsiniz: çok modlu Qwen 3.8 Flash Next ve Türkçe için sıfırdan eğitilmiş yerli Yedikule 1.4. Açık kaynak Qwen3.6 ise seçilemez; yalnızca arka plan yedeği olarak çalışır.',
+        'Modeller arasındaki fark; bağlam uzunluğu, çok modluluk (görsel ve belge anlama), araç kullanımı ve dil odağıdır. Qwen 3.8 Flash Next; geniş bağlam penceresi, görsel ve belge desteğiyle genel amaçlı varsayılan modeldir. Yedikule 1.4 ise küçük ölçekli ama Türkçe’ye özel yerli modeldir.',
       ],
     },
     {
@@ -299,7 +299,7 @@ export const YAPAY_ZEKA_ASISTANI: SeoGuideData = {
     },
     {
       q: 'Yapay zeka asistanı internete erişebilir mi?',
-      a: 'Marul AI’da DeepSeek V4.1 Flash ile web araması yapılabilir; yanıtlar kaynaklarıyla birlikte gösterilir. Yedikule 1.4’te internet erişimi yoktur.',
+      a: 'Marul AI’da Qwen 3.8 Flash Next ile web araması yapılabilir; yanıtlar kaynaklarıyla birlikte gösterilir. Yedikule 1.4’te internet erişimi yoktur.',
     },
     {
       q: 'Yapay zeka asistanı kod çalıştırabilir mi?',
@@ -307,7 +307,7 @@ export const YAPAY_ZEKA_ASISTANI: SeoGuideData = {
     },
     {
       q: 'Yapay zeka asistanına belge ve görsel eklenebilir mi?',
-      a: 'Evet. DeepSeek V4.1 Flash ile görsel ve belge ekleyebilirsiniz. Belgelerin metni cihazınızda çıkarılır, görseller en fazla 4 saat sunucuda tutulur. Yedikule 1.4’te ek dosyalar kapalıdır.',
+      a: 'Evet. Qwen 3.8 Flash Next ile görsel ve belge ekleyebilirsiniz. Belgelerin metni cihazınızda çıkarılır, görseller en fazla 4 saat sunucuda tutulur. Yedikule 1.4’te ek dosyalar kapalıdır.',
     },
   ],
 }

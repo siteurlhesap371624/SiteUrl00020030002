@@ -7,7 +7,7 @@ export const HUGGINGFACE_URL = 'https://huggingface.co/MarulAI'
 
 export const BASE_TITLE = 'Marul AI · Yerli Yapay Zeka ve Türk Yapay Zeka Asistanı'
 export const BASE_DESCRIPTION =
-  'Marul AI, Karakuş Tech’in yerli Türk yapay zekasıdır: DeepSeek V4.1 Flash ve yerli Yedikule 1.4 ile Türkçe sohbet, görsel ve belge ekleme, agent ile web araştırması. Web ve Android’de ücretsiz başla.'
+  'Marul AI, Karakuş Tech’in yerli Türk yapay zekasıdır: Qwen 3.8 Flash Next ve yerli Yedikule 1.4 ile Türkçe sohbet, görsel ve belge ekleme, agent ile web araştırması. Web ve Android’de ücretsiz başla.'
 
 export const SOCIAL_PROFILES = [
   'https://www.youtube.com/@MarulAI_Resmi',
@@ -81,7 +81,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     file: 'turk-yapay-zeka.html',
     title: 'Türk yapay zeka asistanı · Türkçe konuşan yapay zeka Marul AI',
     description:
-      'Türk yapay zeka asistanı nedir? Türkiye’de geliştirilen Marul AI; Türkçe’yi ana dil düzeyinde anlar, DeepSeek V4.1 Flash ile görsel-belge ekleme ve agent görevleri sunar, yerli Yedikule 1.4’ü içerir.',
+      'Türk yapay zeka asistanı nedir? Türkiye’de geliştirilen Marul AI; Türkçe’yi ana dil düzeyinde anlar, Qwen 3.8 Flash Next ile görsel-belge ekleme ve agent görevleri sunar, yerli Yedikule 1.4’ü içerir.',
     priority: '0.95',
     changefreq: 'monthly',
     breadcrumb: 'Türk yapay zeka asistanı',

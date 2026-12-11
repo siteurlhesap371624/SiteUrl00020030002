@@ -89,7 +89,7 @@ export function Composer({ disabled, onSent, onOpenSubscription }: ComposerProps
     const list = Array.from(files)
     if (list.length === 0) return
     if (model === 'yedikule') {
-      toast('Yedikule 1.4 görsel ve belge desteklemez. Ek göndermek için DeepSeek V4.1 Flash seçin.', {
+      toast('Yedikule 1.4 görsel ve belge desteklemez. Ek göndermek için Qwen 3.8 Flash Next seçin.', {
         variant: 'warn',
       })
       return

@@ -121,6 +121,6 @@ export const YEDIKULE_LIMITS = [
   'Uzun, çok kurallı sistem talimatlarının her ayrıntısına uyamayabilir',
   'Bağlam 2.048 token ile sınırlıdır',
   'Bilgisi 2026 yılına kadardır; internet erişimi yoktur',
-  'Sitede araç kullanımı kapalıdır; web araması ve dosya üretimi DeepSeek V4.1 Flash ile yapılır',
+  'Sitede araç kullanımı kapalıdır; web araması ve dosya üretimi Qwen 3.8 Flash Next ile yapılır',
   'Büyük ticari modellerin yerine geçmez; 202 milyon parametre küçük bir ölçektir',
 ]

@@ -39,26 +39,30 @@ export function Message({ message, authorName }: MessageProps) {
         className="flex justify-end"
       >
         <div className="group max-w-[85%] md:max-w-[75%]">
-          <div className="rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-3 text-[14.5px] text-fg whitespace-pre-wrap leading-relaxed">
-            {message.attachments && message.attachments.length > 0 ? (
-              <div className={message.content ? 'mb-2.5' : ''}>
-                <UserAttachments attachments={message.attachments} />
-              </div>
-            ) : null}
-            {message.content}
-          </div>
-          <div className="mt-1 flex items-center justify-end gap-2 pr-1 text-[11px] text-fg-dim opacity-0 group-hover:opacity-100 transition-opacity">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:text-fg hover:bg-white/[0.04]"
-              aria-label="Mesajı kopyala"
-            >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              {copied ? 'Kopyalandı' : 'Kopyala'}
-            </button>
-            <span>{authorName ?? ''}</span>
-          </div>
+          {message.attachments && message.attachments.length > 0 ? (
+            <div className={message.content ? 'mb-1.5' : ''}>
+              <UserAttachments attachments={message.attachments} />
+            </div>
+          ) : null}
+          {message.content ? (
+            <div className="rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-3 text-[14.5px] text-fg whitespace-pre-wrap leading-relaxed">
+              {message.content}
+            </div>
+          ) : null}
+          {message.content ? (
+            <div className="mt-1 flex items-center justify-end gap-2 pr-1 text-[11px] text-fg-dim opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:text-fg hover:bg-white/[0.04]"
+                aria-label="Mesajı kopyala"
+              >
+                {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copied ? 'Kopyalandı' : 'Kopyala'}
+              </button>
+              <span>{authorName ?? ''}</span>
+            </div>
+          ) : null}
         </div>
       </m.div>
     )
@@ -122,30 +126,30 @@ export function Message({ message, authorName }: MessageProps) {
   )
 }
 
+// Attachments sit ABOVE the bubble as small square tiles — separate from
+// the message bubble, never giant previews inside it. Clicking an image
+// tile still opens the full-size original.
 function UserAttachments({ attachments }: { attachments: AttachmentRef[] }) {
   const images = attachments.filter((a) => a.kind === 'image')
   const docs = attachments.filter((a) => a.kind === 'document')
   return (
-    <div className="flex flex-col gap-2">
-      {images.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {images.map((a) => (
-            <AttachmentImage key={a.id} item={a} />
-          ))}
-        </div>
-      ) : null}
+    <div className="flex flex-wrap justify-end gap-1.5">
+      {images.map((a) => (
+        <AttachmentImage key={a.id} item={a} />
+      ))}
       {docs.map((a) => (
         <div
           key={a.id}
-          className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/10 bg-black/25 px-2.5 py-1.5"
-          title={a.expired ? 'Belge metni gizlilik süresi dolduğu için artık kullanılamıyor.' : a.name}
+          className="flex h-16 w-16 flex-col items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-1 text-fg-dim"
+          title={
+            a.expired
+              ? 'Belge metni gizlilik süresi dolduğu için artık kullanılamıyor.'
+              : `${a.name} · ${formatBytes(a.sizeBytes)}`
+          }
         >
           <FileText className="h-4 w-4 shrink-0 text-[color:var(--color-brand-hover)]" />
-          <span className="min-w-0 truncate text-[12.5px] text-fg">{a.name}</span>
-          <span className="shrink-0 text-[11px] text-fg-dim">
-            {formatBytes(a.sizeBytes)}
-            {a.expired ? ' · süresi doldu' : ''}
-          </span>
+          <span className="w-full truncate text-center text-[8.5px] leading-tight">{a.name}</span>
+          {a.expired ? <span className="text-[8px] leading-none text-fg-faint">süresi doldu</span> : null}
         </div>
       ))}
     </div>
@@ -201,19 +205,25 @@ function AttachmentImage({ item }: { item: AttachmentRef }) {
           })
         }
         title="Görsel artık görüntülenemiyor"
-        className="flex h-28 w-40 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/15 bg-white/[0.03] text-fg-dim transition-colors hover:text-fg-muted"
+        aria-label="Görsel artık görüntülenemiyor"
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-white/15 bg-white/[0.03] text-fg-dim transition-colors hover:text-fg-muted"
       >
-        <ImageOff className="h-5 w-5" />
-        <span className="px-2 text-center text-[11px] leading-snug">Görsel artık görüntülenemiyor</span>
+        <ImageOff className="h-4 w-4" />
       </button>
     )
   }
   if (!src) {
-    return <div className="h-28 w-40 animate-pulse rounded-xl border border-white/10 bg-white/[0.04]" aria-hidden="true" />
+    return <div className="h-16 w-16 shrink-0 animate-pulse rounded-lg border border-white/10 bg-white/[0.04]" aria-hidden="true" />
   }
   return (
-    <button type="button" onClick={() => window.open(src, '_blank', 'noopener')} title="Görseli tam boy aç" className="shrink-0">
-      <img src={src} alt={item.name} className="max-h-64 w-auto max-w-full rounded-xl border border-white/10 object-cover" />
+    <button
+      type="button"
+      onClick={() => window.open(src, '_blank', 'noopener')}
+      title="Görseli tam boy aç"
+      aria-label="Görseli tam boy aç"
+      className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 transition-opacity hover:opacity-90"
+    >
+      <img src={src} alt={item.name} className="h-full w-full object-cover" />
     </button>
   )
 }

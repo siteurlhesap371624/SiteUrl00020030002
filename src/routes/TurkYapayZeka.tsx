@@ -7,7 +7,7 @@ export default function TurkYapayZeka() {
     <>
       <SeoHead
         title="Türk yapay zeka asistanı · Türkçe konuşan yapay zeka Marul AI"
-        description="Türk yapay zeka asistanı nedir? Türkiye’de geliştirilen, Türkçe’yi ana dil düzeyinde anlayan Marul AI; görsel ve belge destekli DeepSeek V4.1 Flash ve yerli Yedikule 1.4 ile agent modu."
+        description="Türk yapay zeka asistanı nedir? Türkiye’de geliştirilen, Türkçe’yi ana dil düzeyinde anlayan Marul AI; görsel ve belge destekli Qwen 3.8 Flash Next ve yerli Yedikule 1.4 ile agent modu."
         path="/turk-yapay-zeka"
       />
       <SeoGuideLayout guide={TURK_YAPAY_ZEKA} />

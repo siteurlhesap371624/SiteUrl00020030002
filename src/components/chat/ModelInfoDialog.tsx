@@ -12,12 +12,12 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
       <div className="space-y-6">
         <section>
           <div className="flex items-center gap-2">
-            <h3 className="text-[15px] font-semibold">DeepSeek V4.1 Flash</h3>
+            <h3 className="text-[15px] font-semibold">Qwen 3.8 Flash Next</h3>
             <Badge variant="brand">Yeni</Badge>
             <Badge variant="outline">Çok modlu</Badge>
           </div>
           <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
-            DeepSeek V4.1 Flash; varsayılan modeldir. Metnin yanında görselleri ve belgeleri de
+            Qwen 3.8 Flash Next; varsayılan modeldir. Metnin yanında görselleri ve belgeleri de
             anlayabilir, internette araştırıp kaynak gösterir, çok adımlı görevleri yürütür ve dosyalar üretir.
           </p>
           <ul className="mt-3 space-y-1.5 text-[13.5px] text-fg-muted">
@@ -51,7 +51,7 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
             <li>· Yanıt öncesi görünür düşünme adımları</li>
             <li>· Doğal, çok turlu Türkçe sohbet</li>
             <li>· Kısa metin özetleme ve yeniden yazma</li>
-            <li>· Araştırma, dosya üretimi ve çok adımlı görevler için DeepSeek V4.1 Flash önerilir</li>
+            <li>· Araştırma, dosya üretimi ve çok adımlı görevler için Qwen 3.8 Flash Next önerilir</li>
           </ul>
           <p className="mt-3 text-[12.5px] text-fg-dim">
             Yedikule 1.4 kendi sunucularımızda çalışır; 202 milyon parametre küçük bir ölçektir, geniş
@@ -69,7 +69,7 @@ export function ModelInfoDialog({ open, onClose }: ModelInfoDialogProps) {
           </div>
           <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
             Apache 2.0 lisanslı, 27 milyar parametreli akıl yürüten model. Bu model artık arayüzden
-            seçilemez; DeepSeek V4.1 Flash’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür.
+            seçilemez; Qwen 3.8 Flash Next’e ulaşılamadığında yanıtlar arka planda bu modelle sürdürülür.
             Gerektiğinde internette araştırma yapar ve çok adımlı görevleri kendi başına yürütür.
           </p>
           <ul className="mt-3 space-y-1.5 text-[13.5px] text-fg-muted">

@@ -80,10 +80,10 @@ export const PLUS_FALLBACK_PRICE = '169,99'
 export const MODELS = [
   {
     id: 'deepseek',
-    name: 'DeepSeek V4.1 Flash',
+    name: 'Qwen 3.8 Flash Next',
     tagline: 'Görsel ve belge destekli',
     description:
-      'DeepSeek V4.1 Flash modeli. Görsel ve belgeleri anlar, web araması yapar, çok adımlı görevleri yürütür, kod ve tablo dosyaları üretir.',
+      'Qwen 3.8 Flash Next modeli. Görsel ve belgeleri anlar, web araması yapar, çok adımlı görevleri yürütür, kod ve tablo dosyaları üretir.',
     badge: 'Yeni',
   },
   {
@@ -97,8 +97,8 @@ export const MODELS = [
 ] as const
 
 // Qwen3.6 is no longer user-selectable: it only runs in the background as a
-// fallback when DeepSeek V4.1 Flash is unreachable. Old preferences/links that
-// point at it (or at the retired Ember model selection) map to DeepSeek.
+// fallback when Qwen 3.8 Flash Next is unreachable. Old preferences/links that
+// point at it (or at the retired Ember model selection) map to the primary model.
 export const LEGACY_MODEL_ALIASES: Record<string, ModelId> = {
   marul: 'yedikule',
   llama: 'deepseek',
