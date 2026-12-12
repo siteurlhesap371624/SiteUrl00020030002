@@ -37,14 +37,14 @@ export function Message({ message, authorName }: MessageProps) {
         transition={{ duration: 0.2 }}
         className="flex justify-end"
       >
-        <div className="group max-w-[85%] md:max-w-[75%]">
+        <div className="group flex max-w-[85%] flex-col items-end md:max-w-[75%]">
           {message.attachments && message.attachments.length > 0 ? (
             <div className={message.content ? 'mb-1.5' : ''}>
               <UserAttachments attachments={message.attachments} />
             </div>
           ) : null}
           {message.content ? (
-            <div className="rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-3 text-[14.5px] text-fg whitespace-pre-wrap leading-relaxed">
+            <div className="w-fit max-w-full rounded-2xl rounded-br-md bg-white/[0.06] border border-[color:var(--color-border)] px-4 py-3 text-[14.5px] text-fg whitespace-pre-wrap leading-relaxed">
               {message.content}
             </div>
           ) : null}

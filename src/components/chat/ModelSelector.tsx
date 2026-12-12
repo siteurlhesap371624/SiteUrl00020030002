@@ -35,7 +35,7 @@ export function ModelSelector() {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
           <div
             role="menu"
-            className="absolute right-0 top-full z-50 mt-2 max-h-[70dvh] w-[20rem] max-w-[calc(100vw-2rem)] translate-x-0 overflow-y-auto rounded-[var(--radius-lg)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-2)] p-1.5 shadow-[var(--shadow-pop)] sm:left-1/2 sm:right-auto sm:-translate-x-1/2"
+            className="fixed left-1/2 top-[4.25rem] z-50 max-h-[70dvh] w-[min(20rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-y-auto rounded-[var(--radius-lg)] border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-2)] p-1.5 shadow-[var(--shadow-pop)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[20rem] sm:translate-x-0"
           >
             {MODELS.map((m) => {
               const active = m.id === model

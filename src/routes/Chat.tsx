@@ -44,6 +44,7 @@ export default function Chat() {
   const toggleSidebarCollapsed = useUIStore((s) => s.toggleSidebarCollapsed)
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null)
   const stickToBottomRef = useRef(true)
   const prevSendingRef = useRef(false)
   const [showScrollDown, setShowScrollDown] = useState(false)
@@ -57,6 +58,21 @@ export default function Chat() {
     if (!authHydrated) return
     if (userId) void loadChats()
   }, [authHydrated, userId, loadChats])
+
+  // Track the visual viewport so the composer rides above the on-screen
+  // keyboard on mobile instead of hiding underneath it.
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => setViewportHeight(Math.round(vv.height))
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [])
 
   useEffect(() => {
     const requestedRaw = searchParams.get('model')
@@ -122,7 +138,10 @@ export default function Chat() {
 
 
   return (
-    <div className="flex h-[100dvh] w-full overflow-hidden bg-[color:var(--color-bg)]">
+    <div
+      className="flex h-[100dvh] w-full overflow-hidden bg-[color:var(--color-bg)]"
+      style={viewportHeight ? { height: `${viewportHeight}px` } : undefined}
+    >
       <SeoHead title="Sohbet" path="/sohbet" noindex />
 
       <aside
@@ -202,7 +221,7 @@ export default function Chat() {
         </header>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
-        <div ref={scrollRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {!hasMessages ? (
             <WelcomeView />
           ) : (

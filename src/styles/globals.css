@@ -60,6 +60,8 @@
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
     color-scheme: dark;
+    background-color: #000000;
+    overscroll-behavior: none;
     font-feature-settings: 'cv11', 'ss01';
   }
 
@@ -76,6 +78,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
+    overscroll-behavior: none;
   }
 
   ::selection {
