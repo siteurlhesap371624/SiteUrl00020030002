@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="index, follow" />
+    <title>Hesap Silme · Marul AI</title>
+    <meta
+      name="description"
+      content="Marul AI hesabınızı ve verilerinizi nasıl sileceğinizi, silinen verileri ve yasal olarak saklanan kayıtları öğrenin."
+    />
+    <link rel="canonical" href="https://marulai.com.tr/hesap-silme.html" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #000000;
+        --surface: #0d0d0d;
+        --surface-2: #121212;
+        --border: rgba(255, 255, 255, 0.1);
+        --fg: #e8eaed;
+        --muted: #9ba1ac;
+        --dim: #6b7280;
+        --brand: #10b981;
+        --brand-hover: #34d399;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--brand-hover);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 20px 72px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        margin-bottom: 32px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        color: var(--fg);
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      .brand span {
+        color: var(--brand-hover);
+      }
+      .back {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 5vw, 38px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+      .lead {
+        margin: 0 0 28px;
+        color: var(--muted);
+        font-size: 15.5px;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin: 0 0 32px;
+        color: var(--dim);
+        font-size: 12.5px;
+      }
+      h2 {
+        margin: 36px 0 12px;
+        font-size: 20px;
+        letter-spacing: -0.015em;
+      }
+      h3 {
+        margin: 22px 0 8px;
+        font-size: 15.5px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+      ol,
+      ul {
+        margin: 0 0 14px;
+        padding-left: 22px;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      li strong {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 20px 22px;
+        margin: 16px 0 24px;
+      }
+      .card h3 {
+        margin-top: 0;
+        color: var(--fg);
+      }
+      .card p:last-child,
+      .card ol:last-child,
+      .card ul:last-child {
+        margin-bottom: 0;
+      }
+      .note {
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.06);
+      }
+      .warn {
+        border-color: rgba(244, 63, 94, 0.3);
+        background: rgba(244, 63, 94, 0.05);
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin: 14px 0 22px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        min-width: 560px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--fg);
+        background: var(--surface-2);
+        font-weight: 600;
+      }
+      td {
+        color: var(--muted);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      footer {
+        margin-top: 44px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        color: var(--dim);
+        font-size: 12.5px;
+      }
+      @media (max-width: 520px) {
+        .wrap {
+          padding: 24px 16px 56px;
+        }
+        .card {
+          padding: 16px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="https://marulai.com.tr/">Marul <span>AI</span></a>
+        <a class="back" href="https://marulai.com.tr/gizlilik">Gizlilik Politikası</a>
+      </header>
+
+      <main>
+        <h1>Hesap Silme</h1>
+        <p class="lead">
+          Bu sayfa, <strong>Marul AI</strong> mobil uygulaması (paket adı <strong>ai.marul.com</strong>) ve
+          <strong>marulai.com.tr</strong> web uygulaması için hesabınızı ve hesabınıza bağlı verileri nasıl
+          sileceğinizi açıklar. Geliştirici: <strong>Karakuş Tech (Ahmet Karakuş)</strong>.
+        </p>
+        <div class="meta">
+          <span>Uygulama: Marul AI</span>
+          <span>Geliştirici: Karakuş Tech</span>
+          <span>Son güncelleme: Aralık 2026</span>
+        </div>
+
+        <h2>Hesabınızı nasıl silersiniz?</h2>
+
+        <div class="card">
+          <h3>Android uygulamasından</h3>
+          <ol>
+            <li>Marul AI uygulamasını açın ve giriş yapın.</li>
+            <li>Sol üstteki menü düğmesine dokunarak kenar çubuğunu açın.</li>
+            <li>Adınızın ve planınızın yazdığı satıra dokunun.</li>
+            <li>Açılan ayarlar ekranının altındaki <strong>“Hesabımı kalıcı olarak sil”</strong> seçeneğine dokunun.</li>
+            <li>Onay penceresini okuyup silme işlemini onaylayın.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Web sitesinden</h3>
+          <ol>
+            <li><a href="https://marulai.com.tr/sohbet">marulai.com.tr/sohbet</a> adresine gidin ve hesabınızla giriş yapın.</li>
+            <li>Sol menüde adınızın ve planınızın yazdığı satıra tıklayın.</li>
+            <li>Açılan panelde <strong>“Tehlikeli alan”</strong> bölümündeki <strong>“Hesabımı sil”</strong> düğmesine basın.</li>
+            <li>Onay için <strong>HESABIMI SIL</strong> yazın, şifrenizi girin (Google ile giriş yaptıysanız güvenlik doğrulamasını tamamlayın) ve <strong>“Kalıcı olarak sil”</strong> düğmesine basın.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>E-posta ile</h3>
+          <p>
+            Hesabınıza kayıtlı e-posta adresinden
+            <a href="mailto:info@marulai.com.tr?subject=Hesap%20silme%20talebi">info@marulai.com.tr</a>
+            adresine “Hesap silme talebi” konulu bir e-posta gönderin. Talebiniz en geç 30 gün içinde yerine
+            getirilir ve tarafınıza bilgi verilir.
+          </p>
+        </div>
+
+        <h2>Hesabınızı silmeden verilerinizi silme</h2>
+        <p>
+          Hesabınızı kapatmadan da bazı verilerinizi silebilirsiniz:
+        </p>
+        <ul>
+          <li><strong>Sohbetler:</strong> Web’de veya Android’de kenar çubuğundan ilgili sohbetin silme (çöp kutusu) düğmesini kullanın. Sohbetin mesajları, kaynakları, ekleri ve o sohbete ait çalışma klasörü silinir.</li>
+          <li><strong>Çalışma klasörü dosyaları:</strong> Sohbetteki çalışma klasörü panelinden üretilen dosyaları tek tek silebilirsiniz.</li>
+          <li><strong>Sosyal (forum) içerikleri:</strong> Kendi gönderi ve yanıtlarınızı ilgili içeriğin menüsünden silebilirsiniz.</li>
+          <li><strong>Kişiselleştirme talimatı:</strong> Ayarlar bölümünden talimatınızı kaldırabilir veya değiştirebilirsiniz.</li>
+        </ul>
+        <p>
+          Hesabınızdaki tüm verilerin silinmesini istiyorsanız yukarıdaki hesap silme adımlarını kullanın veya
+          e-posta gönderin.
+        </p>
+
+        <h2>Hesabınız silindiğinde neler silinir?</h2>
+        <p>
+          Hesap silme işlemi tamamlandığında aşağıdaki veriler derhal ve kalıcı olarak silinir:
+        </p>
+        <ul>
+          <li>Hesap bilgileri: ad, e-posta adresi, şifre özeti, Google hesap kimliği, kayıt tarihi.</li>
+          <li>Sohbetler; mesajlar; sohbet başlıkları; yanıtlara ilişkin kaynak bilgileri ve sohbetlerdeki meta veriler.</li>
+          <li>Kişiselleştirme talimatı.</li>
+          <li>Agent görev kayıtları, görev adımlarına ait olay kayıtları ve kullanılan kaynaklar.</li>
+          <li>Sohbete eklediğiniz görseller, belgelerinizden çıkarılan metinler ve agent tarafından üretilen çalışma klasörü dosyaları.</li>
+          <li>Günlük kullanım sayaçlarınız ve Plus hariç abonelik kaydınız; Plus hakkınız bu hesapla birlikte sona erer.</li>
+          <li>Sosyal (forum) profiliniz, gönderileriniz, yanıtlarınız, beğenileriniz, yüklediğiniz görseller ve sizin yaptığınız bildirimler.</li>
+          <li>Giriş oturumlarınız geçersiz kılınır ve hesabınıza erişim sona erer.</li>
+        </ul>
+        <p>
+          Silinen veriler, sunucu kayıtlarından ve yedeklerden en geç <strong>30 gün</strong> içinde tamamen
+          temizlenir.
+        </p>
+
+        <h2>Silme sonrasında yasal olarak saklanan veriler</h2>
+        <p>
+          Aşağıdaki kayıtlar ilgili mevzuat gereği hesabınız silindikten sonra sınırlı süreyle ve yalnızca
+          hukuki yükümlülüklerin yerine getirilmesi amacıyla saklanır; süre bitiminde silinir.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Veri</th>
+                <th>Saklama süresi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  Satın alma işlem kayıtları: sipariş numarası, ürün, tarih, satın alma anahtarının ve
+                  e-posta adresinizin geri döndürülemez özetleri
+                </td>
+                <td>
+                  6563 sayılı Kanun’un 11. maddesi uyarınca işlem tarihinden itibaren <strong>10 yıl</strong>.
+                  Bu kayıtlar satın alımın başka bir hesapta kullanılmasını önlemek ve aynı e-posta adresiyle
+                  açtığınız yeni hesaba geri yüklenebilmesi için kullanılır.
+                </td>
+              </tr>
+              <tr>
+                <td>Onay kayıtları: onaylanan metin ve sürümü, tarih, e-posta adresinin özeti; IP adresi ve tarayıcı bilgisi</td>
+                <td>
+                  Olası uyuşmazlıklarda ispat amacıyla hesabın silinmesinden itibaren <strong>10 yıl</strong>;
+                  IP adresi ve tarayıcı bilgisi <strong>1 yıl</strong> sonra bu kayıtlardan silinir.
+                </td>
+              </tr>
+              <tr>
+                <td>Sosyal bölümdeki paylaşım işlemlerine ait trafik bilgileri (IP adresi, bağlantı noktası, zaman, işlem türü)</td>
+                <td>5651 sayılı Kanun’un 5. maddesi uyarınca <strong>1 yıl</strong>; süre sonunda silinir.</td>
+              </tr>
+              <tr>
+                <td>KVKK başvuruları ve destek yazışmaları</td>
+                <td>Talebin sonuçlanmasından itibaren <strong>3 yıl</strong>.</td>
+              </tr>
+              <tr>
+                <td>Silme işlemine ilişkin kayıt: silinen hesabın e-posta adresinin geri döndürülemez özeti, silinen veri türleri, tarih</td>
+                <td><strong>3 yıl</strong>.</td>
+              </tr>
+              <tr>
+                <td>Sunucu hata ve sistem kayıtları (istek yolu ve hata ayrıntısı; mesaj içeriği ve IP adresi tutulmaz)</td>
+                <td>En fazla <strong>15 gün</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card warn">
+          <h3>Bilmeniz gerekenler</h3>
+          <ul>
+            <li>Hesap silme işlemi <strong>geri alınamaz</strong>; silinen sohbetler, dosyalar ve mesajlar geri getirilemez.</li>
+            <li>Hesabınızı sildiğinizde Plus aboneliğiniz bu hesapla birlikte sona erer. Google Play üzerinden yönetilen aboneliğinizi ayrıca Google Play hesabınızdan iptal etmeyi unutmayın.</li>
+            <li>Hesabınızı Google ile oluşturduysanız silme işlemi sırasında güvenlik doğrulaması istenebilir.</li>
+            <li>Silme talebinizle ilgili sorularınız için <a href="mailto:info@marulai.com.tr">info@marulai.com.tr</a> adresine yazabilirsiniz.</li>
+          </ul>
+        </div>
+
+        <h2>İletişim</h2>
+        <p>
+          Hesap silme ve verilerinizle ilgili her türlü soru için:
+          <a href="mailto:info@marulai.com.tr">info@marulai.com.tr</a><br />
+          Gizlilik Politikası: <a href="https://marulai.com.tr/gizlilik">marulai.com.tr/gizlilik</a><br />
+          KVKK Aydınlatma Metni: <a href="https://marulai.com.tr/kvkk">marulai.com.tr/kvkk</a>
+        </p>
+      </main>
+
+      <footer>
+        Marul AI, Karakuş Tech tarafından geliştirilmiştir. Bu sayfa Google Play veri güvenliği beyanındaki hesap
+        silme bağlantısı için hazırlanmıştır.
+      </footer>
+    </div>
+  </body>
+</html>

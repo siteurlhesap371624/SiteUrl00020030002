@@ -277,9 +277,9 @@ export default function Privacy() {
           <SubSection title="Hesabınızı nasıl silersiniz">
             <List
               items={[
-                'Web: Sohbet ekranında sol menüdeki “Plan ve hesap” bölümünü açın ve “Hesabımı sil” seçeneğini kullanın.',
-                'Android: Menünün altındaki adınıza dokunun ve “Hesabımı kalıcı olarak sil” seçeneğini kullanın.',
-                <>E-posta: Kayıtlı e-posta adresinizden <MailLink email={CONTROLLER.email} subject="Hesap silme talebi" /> adresine yazın; talebiniz en geç 30 gün içinde yerine getirilir.</>,
+                'Web: Sohbet ekranında sol menüde adınızın ve planınızın yazdığı satıra tıklayın; açılan panelde “Hesabımı sil” seçeneğini kullanın.',
+                'Android: Menüyü açıp adınızın ve planınızın yazdığı satıra dokunun; “Hesabımı kalıcı olarak sil” seçeneğini kullanın.',
+                <>E-posta: Kayıtlı e-posta adresinizden <MailLink email={CONTROLLER.email} subject="Hesap silme talebi" /> adresine yazın; talebiniz en geç 30 gün içinde yerine getirilir. Adımların özeti <a className="text-fg hover:underline" href="/hesap-silme.html">hesap silme sayfasında</a> da yer alır.</>,
               ]}
             />
             <p>
